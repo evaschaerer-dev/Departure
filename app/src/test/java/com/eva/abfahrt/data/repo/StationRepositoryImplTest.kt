@@ -5,12 +5,16 @@ import com.eva.abfahrt.data.remote.dto.LocationDto
 import com.eva.abfahrt.data.remote.dto.LocationsResponseDto
 import com.eva.abfahrt.domain.DataError
 import com.eva.abfahrt.domain.StationResult
+import com.eva.abfahrt.domain.StationSuggestion
+import com.eva.abfahrt.domain.SuggestionsResult
 import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.io.IOException
+import kotlin.coroutines.cancellation.CancellationException
 
 class StationRepositoryImplTest {
 
@@ -55,5 +59,43 @@ class StationRepositoryImplTest {
         val result = repository.findNearestStation(46.947, 7.444)
 
         assertEquals(StationResult.Failure(DataError.Network), result)
+    }
+
+    @Test
+    fun searchReturnsSuggestions() = runTest {
+        coEvery { api.searchLocations("Bern", any()) } returns LocationsResponseDto(
+            stations = listOf(LocationDto(id = "8507000", name = "Bern")),
+        )
+
+        val result = repository.searchStations("  Bern ")
+
+        assertEquals(
+            SuggestionsResult.Success(listOf(StationSuggestion("8507000", "Bern"))),
+            result,
+        )
+    }
+
+    @Test
+    fun blankSearchDoesNotCallApi() = runTest {
+        val result = repository.searchStations("   ")
+
+        assertEquals(SuggestionsResult.Success(emptyList()), result)
+        coVerify(exactly = 0) { api.searchLocations(any(), any()) }
+    }
+
+    @Test
+    fun searchMapsIoExceptionToNetworkError() = runTest {
+        coEvery { api.searchLocations(any(), any()) } throws IOException("offline")
+
+        val result = repository.searchStations("Bern")
+
+        assertEquals(SuggestionsResult.Failure(DataError.Network), result)
+    }
+
+    @Test(expected = CancellationException::class)
+    fun searchRethrowsCancellation() = runTest {
+        coEvery { api.searchLocations(any(), any()) } throws CancellationException("newer query")
+
+        repository.searchStations("Bern")
     }
 }

@@ -32,8 +32,22 @@ interface TransportApi {
         @Query("y") longitude: Double,
     ): LocationsResponseDto
 
+    /**
+     * Textsuche nach Haltestellen. Gleicher Endpunkt wie oben, andere Parameter.
+     *
+     * Geprüft gegen die echte API: leere Eingabe gibt HTTP 200 mit leerer
+     * Liste, "zurich" findet "Zürich HB", "Zuer" dagegen nichts. Trotz
+     * `type=station` können Adressen (`id: null`) dabei sein.
+     */
+    @GET("v1/locations")
+    suspend fun searchLocations(
+        @Query("query") query: String,
+        @Query("type") type: String = TYPE_STATION,
+    ): LocationsResponseDto
+
     companion object {
         const val BASE_URL = "https://transport.opendata.ch/"
         const val DEFAULT_LIMIT = 20
+        const val TYPE_STATION = "station"
     }
 }
