@@ -87,4 +87,4 @@ Instrumentierte Tests brauchen ein angeschlossenes Gerät oder einen Emulator:
 Alle Abhängigkeiten werden im Version Catalog unter
 [`gradle/libs.versions.toml`](gradle/libs.versions.toml) gepflegt.
 
-**Eckdaten:** minSdk 28, targetSdk 37, AGP 9.5.3, Gradle 9.6, Kotlin 2.2.10.
+**Eckdaten:** minSdk 28, targetSdk 37, AGP 9.5.3, Gradle 9.6, Kotlin 2.5.0.
