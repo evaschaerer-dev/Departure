@@ -1,35 +1,42 @@
-# Abfahrt
+# Departure
 
-Ein Abfahrtsmonitor für den Schweizer öffentlichen Verkehr: Haltestelle suchen,
-nächste Abfahrten mit Linie, Ziel und Verspätung sehen.
+Ein Abfahrtsmonitor für den Schweizer öffentlichen Verkehr: Haltestelle eingeben
+oder orten lassen und die nächsten Abfahrten mit Linie, Ziel, Gleis und
+Verspätung sehen.
 
 Android-App in Kotlin und Jetpack Compose. Portfolio-Projekt – entsteht
 öffentlich, Schritt für Schritt.
 
-> **Status:** früher Projektstart. Das Gradle-Setup steht, die App zeigt aktuell
-> noch den Template-Screen. Die unten beschriebene Architektur ist der
-> Zielzustand.
+> **Status (Dezember 2026):** Die erste vertikale Scheibe läuft – von der
+> Eingabe über die API bis zur Abfahrtstafel. Favoriten, Offline-Anzeige und
+> Navigation zwischen mehreren Screens folgen.
 
-## Geplante Funktionen
+## Funktionen
 
+- [x] Abfahrtstafel einer Haltestelle (Linie, Ziel, Zeit, Verspätung, Gleis)
+- [x] Nächste Haltestelle über den aktuellen Standort (im Umkreis von 2 km)
+- [x] Eigene Fehlertexte für keine Verbindung, unbekannte Haltestelle und
+      fehlende Ortung
+- [x] Deutsch, Französisch, Italienisch und Englisch, ab Android 13 pro App
+      in den Systemeinstellungen wählbar
+- [x] Adaptive Icon mit Monochrome-Ebene für Themed Icons
 - [ ] Haltestellensuche mit Vorschlägen während der Eingabe
-- [ ] Abfahrtstafel einer Haltestelle (Linie, Ziel, Zeit, Verspätung, Gleis)
 - [ ] Favoriten lokal speichern
 - [ ] Offline-Anzeige der zuletzt geladenen Daten
 - [ ] Pull-to-Refresh und automatische Aktualisierung
 
 ## Tech-Stack
 
-| Bereich        | Wahl                                      |
-|----------------|-------------------------------------------|
-| Sprache        | Kotlin                                     |
-| UI             | Jetpack Compose, Material 3                |
-| Navigation     | Navigation Compose                         |
-| Nebenläufigkeit| Coroutines, Flow                           |
-| Netzwerk       | Retrofit, kotlinx.serialization            |
-| Persistenz     | Room                                       |
-| DI             | Koin                                       |
-| Tests          | JUnit, Turbine, MockK                      |
+| Bereich         | Wahl                                   |
+|-----------------|----------------------------------------|
+| Sprache         | Kotlin                                 |
+| UI              | Jetpack Compose, Material 3            |
+| Nebenläufigkeit | Coroutines, Flow                       |
+| Netzwerk        | Retrofit, kotlinx.serialization, OkHttp|
+| Standort        | Fused Location Provider (Play Services)|
+| DI              | Koin                                   |
+| Tests           | JUnit, MockK, Turbine                  |
+| Geplant         | Navigation Compose, Room               |
 
 ## Architektur
 
@@ -38,18 +45,23 @@ MVVM mit unidirektionalem Datenfluss in einem einzigen `app`-Modul.
 ```
 com.eva.abfahrt
 ├── data
-│   ├── remote   API-Service und DTOs
-│   ├── local    Room-Datenbank, DAOs
-│   └── repo     Repository-Implementierungen
-├── domain       Modelle und Geschäftslogik
-├── ui           Screens, Composables, ViewModels
-└── di           Koin-Module
+│   ├── remote     Retrofit-API, DTOs, Mapper auf Domain-Modelle
+│   ├── repo       Repository-Implementierungen
+│   └── location   Standortzugriff über Play Services
+├── domain         Modelle, Repository- und LocationProvider-Interfaces
+├── ui/departures  Screen, Composables, ViewModel, UiState
+└── di             Koin-Module
 ```
 
-Die UI liest einen `StateFlow<UiState>` aus dem ViewModel, wobei `UiState` ein
-Sealed Interface mit `Loading`, `Success` und `Error` ist. Repositories sind als
-Interface definiert, damit sie in Tests durch Fakes ersetzt werden können.
-Fehler werden als Werte durchgereicht, nicht als Exceptions bis in die UI.
+Das ViewModel stellt einen `StateFlow<DeparturesUiState>` bereit. `UiState` ist
+eine `data class` mit den Eingabefeldern und einem verschachtelten
+`sealed interface Content` (`Loading`, `Success`, `Error`). So bleiben Suchfeld
+und gewählte Haltestelle sichtbar, während darunter geladen wird oder ein
+Fehler steht.
+
+Repositories und der Standortzugriff sind als Interface in `domain` definiert
+und lassen sich in Tests durch Fakes ersetzen. Fehler werden als Werte
+durchgereicht, nicht als Exceptions bis in die UI.
 
 ## Datenquelle
 
@@ -57,9 +69,18 @@ Fehler werden als Werte durchgereicht, nicht als Exceptions bis in die UI.
 ohne API-Key nutzbar. Verwendete Endpunkte:
 
 ```
-GET https://transport.opendata.ch/v1/locations?query=Bern
-GET https://transport.opendata.ch/v1/stationboard?station=Bern&limit=10
+GET https://transport.opendata.ch/v1/stationboard?station=Bern&limit=20
+GET https://transport.opendata.ch/v1/locations?x=46.9480&y=7.4474
 ```
+
+Einige Eigenheiten der API sind in Unit-Tests mit echten Antworten
+festgehalten, weil sie nicht dem entsprechen, was man von einer REST-API
+erwarten würde:
+
+- Eine unbekannte Haltestelle liefert **HTTP 200** mit `station: null`, kein 404.
+- `/locations` mischt Adressen (ohne `id`) unter die Haltestellen und sortiert
+  nicht nach Distanz.
+- In `/locations` ist `x` die geografische **Breite** und `y` die Länge.
 
 ## Entwicklung
 
@@ -75,7 +96,7 @@ Das passende JDK (Toolchain 25) lädt Gradle bei Bedarf selbst herunter.
 Einzelnen Test ausführen:
 
 ```bash
-./gradlew :app:testDebugUnitTest --tests "com.eva.abfahrt.ExampleUnitTest"
+./gradlew :app:testDebugUnitTest --tests "com.eva.abfahrt.ui.departures.DeparturesViewModelTest"
 ```
 
 Instrumentierte Tests brauchen ein angeschlossenes Gerät oder einen Emulator:
@@ -84,7 +105,19 @@ Instrumentierte Tests brauchen ein angeschlossenes Gerät oder einen Emulator:
 ./gradlew :app:connectedDebugAndroidTest
 ```
 
+**Ortung im Emulator:** Das Emulator-Image braucht Google Play Services. Der
+Standard-Standort des Emulators liegt in Kalifornien – dort findet die App im
+Umkreis von 2 km keine Haltestelle. Über *Extended Controls → Location* einen
+Ort in der Schweiz setzen.
+
 Alle Abhängigkeiten werden im Version Catalog unter
 [`gradle/libs.versions.toml`](gradle/libs.versions.toml) gepflegt.
 
 **Eckdaten:** minSdk 28, targetSdk 37, AGP 9.5.3, Gradle 9.6, Kotlin 2.5.0.
+
+## Bildnachweis
+
+Das Titelbild der Abfahrtstafel
+([`hero_train.jpg`](app/src/main/res/drawable-nodpi/hero_train.jpg)) ist mit
+ChatGPT KI-generiert. Die Quelle des App-Icons liegt als SVG unter
+[`art/OEV-App-Logo.svg`](art/OEV-App-Logo.svg).

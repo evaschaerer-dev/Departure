@@ -2,11 +2,15 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-# Abfahrt – ÖV-Abfahrtsmonitor (Android)
+# Departure – ÖV-Abfahrtsmonitor (Android)
 
 ## Ziel
 Portfolio-Projekt: Kotlin + Jetpack Compose, Daten von transport.opendata.ch/v1
 (/locations, /stationboard).
+
+Die App heisst **Departure** (`app_name`, in allen Sprachen gleich). Repo,
+Package `com.eva.abfahrt` und Klassen wie `AbfahrtApplication` oder
+`AbfahrtTheme` tragen weiter den alten Namen.
 
 ## Stand (Dezember 2026)
 Vertikale Scheibe läuft: Haltestelle eingeben oder orten → Abfahrtstafel.
