@@ -75,6 +75,9 @@ fun DeparturesScreen(
                     ),
                 )
             },
+            suggestions = uiState.suggestions,
+            onSuggestionClick = viewModel::onSuggestionClick,
+            onDismissSuggestions = viewModel::dismissSuggestions,
             isLocating = uiState.isLocating,
         )
 

@@ -8,7 +8,7 @@ Android-App in Kotlin und Jetpack Compose. Portfolio-Projekt – entsteht
 öffentlich, Schritt für Schritt.
 
 > **Status (Dezember 2026):** Die erste vertikale Scheibe läuft – von der
-> Eingabe über die API bis zur Abfahrtstafel. Favoriten, Offline-Anzeige und
+> Eingabe mit Vorschlägen über die API bis zur Abfahrtstafel. Favoriten, Offline-Anzeige und
 > Navigation zwischen mehreren Screens folgen.
 
 ## Funktionen
@@ -20,7 +20,7 @@ Android-App in Kotlin und Jetpack Compose. Portfolio-Projekt – entsteht
 - [x] Deutsch, Französisch, Italienisch und Englisch, ab Android 13 pro App
       in den Systemeinstellungen wählbar
 - [x] Adaptive Icon mit Monochrome-Ebene für Themed Icons
-- [ ] Haltestellensuche mit Vorschlägen während der Eingabe
+- [x] Haltestellensuche mit Vorschlägen während der Eingabe
 - [ ] Favoriten lokal speichern
 - [ ] Offline-Anzeige der zuletzt geladenen Daten
 - [ ] Pull-to-Refresh und automatische Aktualisierung
@@ -59,6 +59,12 @@ eine `data class` mit den Eingabefeldern und einem verschachtelten
 und gewählte Haltestelle sichtbar, während darunter geladen wird oder ein
 Fehler steht.
 
+Die Vorschläge während der Eingabe laufen über einen eigenen Flow der
+Suchtexte: `debounce` (300 ms) wartet, bis nicht mehr getippt wird, und
+`mapLatest` bricht eine noch laufende Anfrage ab, sobald neuer Text kommt. So
+kann keine langsame Antwort auf „Be“ die schnellere auf „Bern“ überschreiben.
+Eingaben unter zwei Zeichen lösen keine Anfrage aus.
+
 Repositories und der Standortzugriff sind als Interface in `domain` definiert
 und lassen sich in Tests durch Fakes ersetzen. Fehler werden als Werte
 durchgereicht, nicht als Exceptions bis in die UI.
@@ -71,6 +77,7 @@ ohne API-Key nutzbar. Verwendete Endpunkte:
 ```
 GET https://transport.opendata.ch/v1/stationboard?station=Bern&limit=20
 GET https://transport.opendata.ch/v1/locations?x=46.9480&y=7.4474
+GET https://transport.opendata.ch/v1/locations?query=Bern&type=station
 ```
 
 Einige Eigenheiten der API sind in Unit-Tests mit echten Antworten
@@ -81,6 +88,10 @@ erwarten würde:
 - `/locations` mischt Adressen (ohne `id`) unter die Haltestellen und sortiert
   nicht nach Distanz.
 - In `/locations` ist `x` die geografische **Breite** und `y` die Länge.
+- Auch die Textsuche mit `type=station` kann Adressen enthalten. Sie ist nach
+  Relevanz sortiert, nicht alphabetisch.
+- Die Textsuche versteht `zurich` als „Zürich“, die Umschreibung `Zuer`
+  dagegen nicht.
 
 ## Entwicklung
 

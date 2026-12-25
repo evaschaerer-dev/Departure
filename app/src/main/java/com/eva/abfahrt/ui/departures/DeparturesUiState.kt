@@ -2,6 +2,7 @@ package com.eva.abfahrt.ui.departures
 
 import com.eva.abfahrt.domain.DataError
 import com.eva.abfahrt.domain.Departure
+import com.eva.abfahrt.domain.StationSuggestion
 
 /**
  * Gesamter Zustand des Abfahrts-Screens – eine einzige Quelle der Wahrheit.
@@ -22,6 +23,7 @@ data class DeparturesUiState(
     /** Gesetzt, wenn die Ortung nicht geklappt hat; die UI zeigt einen Hinweis. */
     val locationProblem: LocationProblem? = null,
     val content: Content = Content.Loading,
+    val suggestions: List<StationSuggestion> = emptyList()
 ) {
     sealed interface Content {
 

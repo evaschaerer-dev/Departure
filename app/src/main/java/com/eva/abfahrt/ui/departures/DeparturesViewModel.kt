@@ -8,10 +8,20 @@ import com.eva.abfahrt.domain.LocationProvider
 import com.eva.abfahrt.domain.LocationResult
 import com.eva.abfahrt.domain.StationRepository
 import com.eva.abfahrt.domain.StationResult
+import com.eva.abfahrt.domain.StationSuggestion
+import com.eva.abfahrt.domain.SuggestionsResult
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapLatest
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -24,19 +34,33 @@ class DeparturesViewModel(
     private val _uiState = MutableStateFlow(DeparturesUiState())
     val uiState: StateFlow<DeparturesUiState> = _uiState.asStateFlow()
 
+    private val searchQuery = MutableStateFlow("")
     private var loadJob: Job? = null
 
     init {
         load(DEFAULT_STATION)
+        observeSuggestions()
     }
 
     fun onQueryChange(query: String) {
         // update { } liest den aktuellen Wert und schreibt den neuen in einem
         // Schritt. copy() übernimmt alle übrigen Felder unverändert.
         _uiState.update { it.copy(query = query) }
+        searchQuery.value = query
     }
 
+    fun onSuggestionClick(suggestion: StationSuggestion) {
+        clearSuggestions()
+        _uiState.update {
+            it.copy(query = suggestion.name, station = suggestion.name, locationProblem = null)
+        }
+        load(suggestion.name)
+    }
+
+    fun dismissSuggestions() = clearSuggestions()
+
     fun onSearch() {
+        clearSuggestions()
         val station = _uiState.value.query.trim()
         if (station.isEmpty()) return
 
@@ -64,6 +88,7 @@ class DeparturesViewModel(
      * `isLocating` an genau einer Stelle zurückgesetzt statt in jedem Zweig.
      */
     fun useCurrentLocation() {
+        clearSuggestions()
         viewModelScope.launch {
             _uiState.update { it.copy(isLocating = true, locationProblem = null) }
 
@@ -75,6 +100,23 @@ class DeparturesViewModel(
 
             _uiState.update { it.copy(isLocating = false, locationProblem = problem) }
         }
+    }
+
+    @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
+    private fun observeSuggestions() {
+        searchQuery
+            .debounce { query ->
+                // Kurze Eingaben brauchen keine Anfrage, also auch kein Warten.
+                // So bricht "" (aus clearSuggestions) eine laufende Suche sofort
+                // ab, statt erst nach 300 ms – sonst ginge die Liste nach dem
+                // Antippen eines Vorschlags kurz wieder auf.
+                if (query.trim().length < MIN_QUERY_LENGTH) 0L else SUGGESTION_DEBOUNCE_MS
+            }
+            .map { it.trim() }
+            .distinctUntilChanged()
+            .mapLatest { query -> loadSuggestions(query) }
+            .onEach { suggestions -> _uiState.update { it.copy(suggestions = suggestions) } }
+            .launchIn(viewModelScope)
     }
 
     /** Gibt `null` zurück, wenn eine Haltestelle gefunden und geladen wurde. */
@@ -115,5 +157,24 @@ class DeparturesViewModel(
 
             _uiState.update { it.copy(content = content) }
         }
+    }
+
+    private suspend fun loadSuggestions(query: String): List<StationSuggestion> {
+        if (query.length < MIN_QUERY_LENGTH) return emptyList()
+        return when (val result = stationRepository.searchStations(query)) {
+            is SuggestionsResult.Success -> result.suggestions
+            // Fehler hier still schlucken: Die Tafel meldet Netzprobleme ohnehin.
+            is SuggestionsResult.Failure -> emptyList()
+        }
+    }
+
+    private fun clearSuggestions() {
+        searchQuery.value = ""
+        _uiState.update { it.copy(suggestions = emptyList()) }
+    }
+
+    private companion object {
+        const val SUGGESTION_DEBOUNCE_MS = 300L
+        const val MIN_QUERY_LENGTH = 2
     }
 }

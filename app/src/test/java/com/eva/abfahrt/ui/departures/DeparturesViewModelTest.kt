@@ -7,6 +7,7 @@ import com.eva.abfahrt.domain.DepartureRepository
 import com.eva.abfahrt.domain.DepartureResult
 import com.eva.abfahrt.domain.LocationProvider
 import com.eva.abfahrt.domain.StationRepository
+import com.eva.abfahrt.domain.SuggestionsResult
 import io.mockk.coEvery
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
@@ -41,6 +42,11 @@ class DeparturesViewModelTest {
     @Before
     fun setUp() {
         Dispatchers.setMain(StandardTestDispatcher())
+        // Jede Eingabe ab 2 Zeichen sucht nach Vorschlägen. Die sind hier
+        // nicht Thema (siehe DeparturesViewModelSuggestionsTest), der strikte
+        // Mock braucht aber eine Antwort.
+        coEvery { stationRepository.searchStations(any()) } returns
+            SuggestionsResult.Success(emptyList())
     }
 
     @After
