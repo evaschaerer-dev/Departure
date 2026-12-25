@@ -22,5 +22,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Abfahrt"
+rootProject.name = "Departure"
 include(":app")
