@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Monochrome-Ebene fuer die themed icons ab Android 13. Gleiche Geometrie wie
+  ic_launcher_foreground, aber einfarbig: das System wertet nur den Alphakanal
+  aus und faerbt die Flaeche selbst ein. Die Farbe hier ist deshalb beliebig,
+  nur deckend muss sie sein.
+
+  Damit der Zug nicht als Klotz erscheint, bleiben Fenster und Raeder auch hier
+  echte Loecher (fillType evenOdd), und der Pin bleibt ein Ring.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="1881"
+    android:viewportHeight="1881"
+    android:tint="#FFFFFF">
+
+    <group
+        android:translateX="313.5"
+        android:translateY="313.5">
+
+        <path
+            android:fillColor="#FFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M625,123 C857,123 1041,303 1041,539 C1041,738 919,893 653,1135 C637,1150 615,1150 599,1135 C333,893 204,738 204,539 C204,306 390,123 625,123 Z M625,215 C443,215 295,359 295,539 C295,734 436,894 625,1005 C814,894 951,734 951,539 C951,359 807,215 625,215 Z" />
+
+        <path
+            android:fillColor="#FFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M551,287 H704 C771,287 813,332 830,404 L871,579 C889,661 846,725 769,725 H480 C403,725 358,661 378,579 L420,404 C437,332 480,287 551,287 Z M493,383 H595 Q610,383 610,399 V529 Q610,544 595,544 H456 Q422,544 430,512 L457,415 Q466,383 493,383 Z M660,383 H757 Q784,383 793,415 L821,512 Q829,544 795,544 H660 Q646,544 646,529 V399 Q646,383 660,383 Z M452,640 a33,33 0 1,0 66,0 a33,33 0 1,0 -66,0 Z M730,640 a33,33 0 1,0 66,0 a33,33 0 1,0 -66,0 Z" />
+
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M503,706 L544,706 L443,892 L401,860 Q399,857 404,851 Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M706,706 L747,706 L841,851 Q848,859 842,863 L802,892 Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M532,772 H715 L735,809 H514 Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M499,854 H750 L773,898 H476 Z" />
+    </group>
+</vector>

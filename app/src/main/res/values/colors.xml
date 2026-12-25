@@ -7,4 +7,9 @@
     <color name="teal_700">#FF018786</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <!-- Hintergrund-Ebene des Launcher-Icons, aus OEV-App-Logo.svg uebernommen
+         (dort die Fuellung des rect). Der Wert gehoert zum Motiv: aendert sich
+         das SVG, muss er mitwandern. -->
+    <color name="ic_launcher_background">#050A24</color>
 </resources>

@@ -1,30 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Vordergrund-Ebene des Launcher-Icons, aus OEV-App-Logo.svg uebernommen.
+
+  Das Original misst 1254x1254. Der Viewport ist auf 1881 vergroessert und die
+  Zeichnung um (1881-1254)/2 = 313,5 verschoben, damit das Motiv zentriert auf
+  72dp der 108dp-Flaeche liegt. Der Pin fuellt davon 82%, also rund 59dp und
+  bleibt damit innerhalb der von Google empfohlenen 66dp. Die Maske
+  des Launchers schneidet alles ausserhalb von 72dp weg.
+
+  Fenster und Raeder sind Loecher im weissen Zugkoerper (fillType evenOdd),
+  nicht dunkel uebermalte Flaechen. So bleibt diese Ebene unabhaengig von der
+  Hintergrundfarbe.
+-->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
-    android:viewportWidth="108"
-    android:viewportHeight="108">
-    <path android:pathData="M31,63.928c0,0 6.4,-11 12.1,-13.1c7.2,-2.6 26,-1.4 26,-1.4l38.1,38.1L107,108.928l-32,-1L31,63.928z">
-        <aapt:attr name="android:fillColor">
-            <gradient
-                android:endX="85.84757"
-                android:endY="92.4963"
-                android:startX="42.9492"
-                android:startY="49.59793"
-                android:type="linear">
-                <item
-                    android:color="#44000000"
-                    android:offset="0.0" />
-                <item
-                    android:color="#00000000"
-                    android:offset="1.0" />
-            </gradient>
-        </aapt:attr>
-    </path>
-    <path
-        android:fillColor="#FFFFFF"
-        android:fillType="nonZero"
-        android:pathData="M65.3,45.828l3.8,-6.6c0.2,-0.4 0.1,-0.9 -0.3,-1.1c-0.4,-0.2 -0.9,-0.1 -1.1,0.3l-3.9,6.7c-6.3,-2.8 -13.4,-2.8 -19.7,0l-3.9,-6.7c-0.2,-0.4 -0.7,-0.5 -1.1,-0.3C38.8,38.328 38.7,38.828 38.9,39.228l3.8,6.6C36.2,49.428 31.7,56.028 31,63.928h46C76.3,56.028 71.8,49.428 65.3,45.828zM43.4,57.328c-0.8,0 -1.5,-0.5 -1.8,-1.2c-0.3,-0.7 -0.1,-1.5 0.4,-2.1c0.5,-0.5 1.4,-0.7 2.1,-0.4c0.7,0.3 1.2,1 1.2,1.8C45.3,56.528 44.5,57.328 43.4,57.328L43.4,57.328zM64.6,57.328c-0.8,0 -1.5,-0.5 -1.8,-1.2s-0.1,-1.5 0.4,-2.1c0.5,-0.5 1.4,-0.7 2.1,-0.4c0.7,0.3 1.2,1 1.2,1.8C66.5,56.528 65.6,57.328 64.6,57.328L64.6,57.328z"
-        android:strokeWidth="1"
-        android:strokeColor="#00000000" />
+    android:viewportWidth="1881"
+    android:viewportHeight="1881">
+
+    <group
+        android:translateX="313.5"
+        android:translateY="313.5">
+
+        <!-- Standort-Pin als Ring: aeussere Kontur minus innere Kreisflaeche -->
+        <path
+            android:fillColor="#13EFB5"
+            android:fillType="evenOdd"
+            android:pathData="M625,123 C857,123 1041,303 1041,539 C1041,738 919,893 653,1135 C637,1150 615,1150 599,1135 C333,893 204,738 204,539 C204,306 390,123 625,123 Z M625,215 C443,215 295,359 295,539 C295,734 436,894 625,1005 C814,894 951,734 951,539 C951,359 807,215 625,215 Z" />
+
+        <!-- Zugkoerper mit zwei Fenstern und zwei Raedern als Aussparung -->
+        <path
+            android:fillColor="#FFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M551,287 H704 C771,287 813,332 830,404 L871,579 C889,661 846,725 769,725 H480 C403,725 358,661 378,579 L420,404 C437,332 480,287 551,287 Z M493,383 H595 Q610,383 610,399 V529 Q610,544 595,544 H456 Q422,544 430,512 L457,415 Q466,383 493,383 Z M660,383 H757 Q784,383 793,415 L821,512 Q829,544 795,544 H660 Q646,544 646,529 V399 Q646,383 660,383 Z M452,640 a33,33 0 1,0 66,0 a33,33 0 1,0 -66,0 Z M730,640 a33,33 0 1,0 66,0 a33,33 0 1,0 -66,0 Z" />
+
+        <!-- Schienen -->
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M503,706 L544,706 L443,892 L401,860 Q399,857 404,851 Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M706,706 L747,706 L841,851 Q848,859 842,863 L802,892 Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M532,772 H715 L735,809 H514 Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M499,854 H750 L773,898 H476 Z" />
+    </group>
 </vector>
