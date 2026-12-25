@@ -1,0 +1,50 @@
+package com.eva.abfahrt.ui.departures
+
+import com.eva.abfahrt.domain.DataError
+import com.eva.abfahrt.domain.Departure
+
+/**
+ * Gesamter Zustand des Abfahrts-Screens – eine einzige Quelle der Wahrheit.
+ *
+ * Bewusst eine data class mit einem verschachtelten Sealed Interface statt
+ * eines Sealed Interface für den ganzen Screen: Der eingetippte Text muss
+ * sichtbar bleiben, während darunter geladen wird oder ein Fehler steht.
+ * Wären Loading/Success/Error der äusserste Typ, müsste jeder davon `query`
+ * mitschleppen.
+ */
+data class DeparturesUiState(
+    /** Was gerade im Textfeld steht; ändert sich bei jedem Tastendruck. */
+    val query: String = DEFAULT_STATION,
+    /** Haltestelle, deren Tafel angezeigt wird; ändert sich erst beim Absenden. */
+    val station: String = DEFAULT_STATION,
+    /** True, solange der Standort ermittelt wird. */
+    val isLocating: Boolean = false,
+    /** Gesetzt, wenn die Ortung nicht geklappt hat; die UI zeigt einen Hinweis. */
+    val locationProblem: LocationProblem? = null,
+    val content: Content = Content.Loading,
+) {
+    sealed interface Content {
+
+        data object Loading : Content
+
+        /** Leere Liste = Haltestelle existiert, hat gerade keine Abfahrten. */
+        data class Success(val departures: List<Departure>) : Content
+
+        data class Error(val error: DataError) : Content
+    }
+}
+
+/** Warum die Ortung nicht zu einer Haltestelle geführt hat. */
+sealed interface LocationProblem {
+
+    /** Nutzer hat die Berechtigung nicht erteilt. */
+    data object PermissionDenied : LocationProblem
+
+    /** Berechtigung da, aber kein Standort: GPS aus, Emulator, Tunnel. */
+    data object NoLocation : LocationProblem
+
+    /** Standort da, aber keine Haltestelle in der Nähe oder Netzfehler. */
+    data class NoStationFound(val error: DataError) : LocationProblem
+}
+
+const val DEFAULT_STATION = "Bern"

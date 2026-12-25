@@ -1,3 +1,25 @@
 <resources>
-    <string name="app_name">Abfahrt</string>
+    <!-- Eigenname, bleibt in allen Sprachen gleich und wird nicht uebersetzt. -->
+    <string name="app_name" translatable="false">Departure</string>
+
+    <!-- Kopfbereich und Suche -->
+    <string name="departures_title">Abfahrten</string>
+    <string name="station_label">Haltestelle</string>
+    <string name="search">Suchen</string>
+    <string name="use_location">Haltestelle in meiner Nähe</string>
+    <string name="locating">Standort wird ermittelt …</string>
+
+    <!-- Standort-Hinweise -->
+    <string name="location_permission_denied">Ohne Standortfreigabe kann die nächste Haltestelle nicht ermittelt werden.</string>
+    <string name="location_unavailable">Kein Standort verfügbar. Ist die Ortung eingeschaltet?</string>
+    <string name="location_no_station_nearby">In der Nähe wurde keine Haltestelle gefunden.</string>
+
+    <!-- Abfahrtstafel -->
+    <string name="departures_empty">Es gibt zur Zeit keine Abfahrten</string>
+
+    <!-- Fehler -->
+    <string name="error_network">Keine Verbindung. Prüf dein Netz und versuch es nochmal.</string>
+    <string name="error_not_found">Diese Haltestelle kennen wir nicht. Vielleicht ein Tippfehler?</string>
+    <string name="error_unknown">Da ist etwas schiefgelaufen.</string>
+    <string name="retry">Erneut versuchen</string>
 </resources>
