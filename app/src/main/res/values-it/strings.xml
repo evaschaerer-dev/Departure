@@ -1,0 +1,24 @@
+<resources>
+    <!--
+      Italienisch. app_name fehlt hier absichtlich: ein Eigenname wird nicht
+      uebersetzt, Android faellt dafuer automatisch auf values/strings.xml
+      zurueck.
+    -->
+
+    <string name="departures_title">Partenze</string>
+    <string name="station_label">Fermata</string>
+    <string name="search">Cerca</string>
+    <string name="use_location">Fermata nelle vicinanze</string>
+    <string name="locating">Rilevamento della posizione …</string>
+
+    <string name="location_permission_denied">Senza l’autorizzazione alla geolocalizzazione non è possibile determinare la fermata più vicina.</string>
+    <string name="location_unavailable">Nessuna posizione disponibile. La geolocalizzazione è attiva?</string>
+    <string name="location_no_station_nearby">Nessuna fermata trovata nelle vicinanze.</string>
+
+    <string name="departures_empty">Al momento non ci sono partenze</string>
+
+    <string name="error_network">Nessuna connessione. Controlla la rete e riprova.</string>
+    <string name="error_not_found">Questa fermata non ci risulta. Forse un errore di battitura?</string>
+    <string name="error_unknown">Qualcosa è andato storto.</string>
+    <string name="retry">Riprova</string>
+</resources>

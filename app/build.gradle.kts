@@ -36,6 +36,14 @@ android {
         compose = true
         buildConfig = true
     }
+
+    androidResources {
+        // Erzeugt locales_config.xml aus den vorhandenen values-*-Ordnern.
+        // Darueber kann der Nutzer ab Android 13 in den Systemeinstellungen
+        // eine Sprache nur fuer diese App waehlen. Die Sprache von values/
+        // steht in res/resources.properties.
+        generateLocaleConfig = true
+    }
 }
 
 dependencies {

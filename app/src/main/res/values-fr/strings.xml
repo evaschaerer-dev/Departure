@@ -1,0 +1,25 @@
+<resources>
+    <!--
+      Franzoesisch. app_name fehlt hier absichtlich: ein Eigenname wird nicht
+      uebersetzt, Android faellt dafuer automatisch auf values/strings.xml
+      zurueck. Vor ? und ! steht im Franzoesischen ein schmales geschuetztes
+      Leerzeichen, hier als   geschrieben.
+    -->
+
+    <string name="departures_title">Départs</string>
+    <string name="station_label">Arrêt</string>
+    <string name="search">Rechercher</string>
+    <string name="use_location">Arrêt à proximité</string>
+    <string name="locating">Localisation en cours …</string>
+
+    <string name="location_permission_denied">Sans autorisation de localisation, impossible de déterminer l’arrêt le plus proche.</string>
+    <string name="location_unavailable">Aucune position disponible. La localisation est-elle activée ?</string>
+    <string name="location_no_station_nearby">Aucun arrêt trouvé à proximité.</string>
+
+    <string name="departures_empty">Aucun départ pour le moment</string>
+
+    <string name="error_network">Pas de connexion. Vérifie ton réseau et réessaie.</string>
+    <string name="error_not_found">Cet arrêt nous est inconnu. Une faute de frappe ?</string>
+    <string name="error_unknown">Une erreur s’est produite.</string>
+    <string name="retry">Réessayer</string>
+</resources>
