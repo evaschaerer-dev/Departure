@@ -1,5 +1,6 @@
 package com.eva.abfahrt.di
 
+import com.eva.abfahrt.data.local.BoardCacheDao
 import com.eva.abfahrt.data.local.FavoriteDao
 import com.eva.abfahrt.data.remote.TransportApi
 import com.eva.abfahrt.data.repo.DepartureRepositoryImpl
@@ -15,7 +16,7 @@ val repositoryModule = module {
     // Gebunden an das Interface, nicht an die Impl: Wer `DepartureRepository`
     // anfordert, bekommt die Implementierung, ohne sie zu kennen.
     single<DepartureRepository> {
-        DepartureRepositoryImpl(api = get<TransportApi>())
+        DepartureRepositoryImpl(api = get<TransportApi>(), cache = get<BoardCacheDao>())
     }
 
     single<StationRepository> {

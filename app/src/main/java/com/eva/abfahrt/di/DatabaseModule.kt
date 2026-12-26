@@ -20,4 +20,5 @@ val databaseModule = module {
     }
 
     single { get<AppDatabase>().favoriteDao() }
+    single { get<AppDatabase>().boardCacheDao() }
 }
