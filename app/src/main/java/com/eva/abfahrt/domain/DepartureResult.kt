@@ -8,7 +8,14 @@ package com.eva.abfahrt.domain
  */
 sealed interface DepartureResult {
 
-    data class Success(val departures: List<Departure>) : DepartureResult
+    /**
+     * [station] ist die Haltestelle, zu der die API die Eingabe aufgelöst hat
+     * – mit id und kanonischem Namen. Wer "bern" sucht, bekommt "Bern".
+     */
+    data class Success(
+        val station: Station,
+        val departures: List<Departure>,
+    ) : DepartureResult
 
     data class Failure(val error: DataError) : DepartureResult
 }

@@ -46,7 +46,7 @@ class DeparturesViewModelLocationTest {
         Dispatchers.setMain(StandardTestDispatcher())
         // Startladen beim init des ViewModels.
         coEvery { departureRepository.getDepartures(DEFAULT_STATION) } returns
-            DepartureResult.Success(emptyList())
+            DepartureResult.Success(TEST_STATION, emptyList())
     }
 
     @After
@@ -69,7 +69,7 @@ class DeparturesViewModelLocationTest {
                 NearbyStation(id = "8590048", name = "Bern, Bundesplatz", distanceMeters = 8),
             )
         coEvery { departureRepository.getDepartures("Bern, Bundesplatz") } returns
-            DepartureResult.Success(listOf(departure))
+            DepartureResult.Success(TEST_STATION, listOf(departure))
 
         val viewModel = viewModel()
         advanceUntilIdle()

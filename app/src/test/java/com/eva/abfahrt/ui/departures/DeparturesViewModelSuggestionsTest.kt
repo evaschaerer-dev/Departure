@@ -47,7 +47,7 @@ class DeparturesViewModelSuggestionsTest {
     fun setUp() {
         Dispatchers.setMain(StandardTestDispatcher())
         coEvery { departureRepository.getDepartures(any()) } returns
-            DepartureResult.Success(emptyList())
+            DepartureResult.Success(TEST_STATION, emptyList())
         coEvery { stationRepository.searchStations(any()) } returns
             SuggestionsResult.Success(listOf(bern, bernBahnhof))
     }

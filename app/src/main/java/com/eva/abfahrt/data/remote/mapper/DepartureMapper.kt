@@ -1,8 +1,10 @@
 package com.eva.abfahrt.data.remote.mapper
 
 import com.eva.abfahrt.data.remote.dto.JourneyDto
+import com.eva.abfahrt.data.remote.dto.StationDto
 import com.eva.abfahrt.data.remote.dto.StationboardResponseDto
 import com.eva.abfahrt.domain.Departure
+import com.eva.abfahrt.domain.Station
 import java.time.Instant
 
 /**
@@ -13,6 +15,17 @@ import java.time.Instant
  */
 fun StationboardResponseDto.toDepartures(): List<Departure> =
     stationboard.mapNotNull { it.toDeparture() }
+
+/**
+ * Die Haltestelle, zu der die API die Eingabe aufgelöst hat. Geprüft gegen
+ * die echte API: "bern" → 8507000 "Bern", "zurich" → 8503000 "Zürich HB".
+ * Ohne id oder Name `null` – dann gilt die Haltestelle als nicht gefunden.
+ */
+fun StationDto.toStation(): Station? {
+    val id = id?.takeIf { it.isNotBlank() } ?: return null
+    val name = name?.takeIf { it.isNotBlank() } ?: return null
+    return Station(id = id, name = name)
+}
 
 /** Gibt `null` zurück, wenn ein Pflichtfeld fehlt. */
 fun JourneyDto.toDeparture(): Departure? {

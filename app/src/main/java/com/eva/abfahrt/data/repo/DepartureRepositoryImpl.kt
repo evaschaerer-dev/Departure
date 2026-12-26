@@ -2,6 +2,7 @@ package com.eva.abfahrt.data.repo
 
 import com.eva.abfahrt.data.remote.TransportApi
 import com.eva.abfahrt.data.remote.mapper.toDepartures
+import com.eva.abfahrt.data.remote.mapper.toStation
 import com.eva.abfahrt.domain.DataError
 import com.eva.abfahrt.domain.DepartureRepository
 import com.eva.abfahrt.domain.DepartureResult
@@ -20,10 +21,9 @@ class DepartureRepositoryImpl(
             // setzt dann aber `station` auf null. Eine bekannte Haltestelle ohne
             // Abfahrten (nachts) liefert dagegen ein Objekt und eine leere Liste –
             // das ist ein gültiges Ergebnis, kein Fehler.
-            if (response.station == null) {
-                DepartureResult.Failure(DataError.NotFound)
-            } else {
-                DepartureResult.Success(response.toDepartures())
+            when (val resolved = response.station?.toStation()) {
+                null -> DepartureResult.Failure(DataError.NotFound)
+                else -> DepartureResult.Success(resolved, response.toDepartures())
             }
         } catch (e: CancellationException) {
             // Kein Fehler, sondern ein abgebrochener Screen: muss weitergereicht

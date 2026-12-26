@@ -63,7 +63,7 @@ class DeparturesViewModelTest {
     @Test
     fun loadsDefaultStationOnStart() = runTest {
         coEvery { departureRepository.getDepartures(DEFAULT_STATION) } returns
-            DepartureResult.Success(listOf(departure))
+            DepartureResult.Success(TEST_STATION, listOf(departure))
 
         viewModel().uiState.test {
             assertEquals(DeparturesUiState.Content.Loading, awaitItem().content)
@@ -96,7 +96,7 @@ class DeparturesViewModelTest {
     @Test
     fun onQueryChangeDoesNotTriggerALoad() = runTest {
         coEvery { departureRepository.getDepartures(DEFAULT_STATION) } returns
-            DepartureResult.Success(emptyList())
+            DepartureResult.Success(TEST_STATION, emptyList())
 
         val viewModel = viewModel()
 
@@ -117,9 +117,9 @@ class DeparturesViewModelTest {
     @Test
     fun onSearchLoadsTheTrimmedQuery() = runTest {
         coEvery { departureRepository.getDepartures(DEFAULT_STATION) } returns
-            DepartureResult.Success(emptyList())
+            DepartureResult.Success(TEST_STATION, emptyList())
         coEvery { departureRepository.getDepartures("Thun") } returns
-            DepartureResult.Success(listOf(departure))
+            DepartureResult.Success(TEST_STATION, listOf(departure))
 
         val viewModel = viewModel()
         advanceUntilIdle() // Start-Ladevorgang abschliessen

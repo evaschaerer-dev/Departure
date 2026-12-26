@@ -1,6 +1,7 @@
 package com.eva.abfahrt
 
 import android.app.Application
+import com.eva.abfahrt.di.databaseModule
 import com.eva.abfahrt.di.locationModule
 import com.eva.abfahrt.di.networkModule
 import com.eva.abfahrt.di.repositoryModule
@@ -16,7 +17,13 @@ class AbfahrtApplication : Application() {
         startKoin {
             androidLogger()
             androidContext(this@AbfahrtApplication)
-            modules(networkModule, repositoryModule, locationModule, viewModelModule)
+            modules(
+                networkModule,
+                databaseModule,
+                repositoryModule,
+                locationModule,
+                viewModelModule,
+            )
         }
     }
 }
