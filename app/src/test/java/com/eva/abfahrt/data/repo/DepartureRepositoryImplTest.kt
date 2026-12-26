@@ -9,6 +9,7 @@ import com.eva.abfahrt.data.remote.dto.StationboardResponseDto
 import com.eva.abfahrt.domain.DataError
 import com.eva.abfahrt.domain.DepartureResult
 import com.eva.abfahrt.domain.Station
+import com.eva.abfahrt.domain.TransportMode
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
@@ -49,6 +50,7 @@ class DepartureRepositoryImplTest {
             scheduledDeparture = departsAt.epochSecond,
             delayMinutes = delayMinutes,
             platform = "5",
+            transportMode = TransportMode.Train,
         )
 
     @Test

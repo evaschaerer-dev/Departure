@@ -7,6 +7,7 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,6 +18,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -34,6 +36,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.eva.abfahrt.R
 import com.eva.abfahrt.domain.DataError
 import com.eva.abfahrt.domain.Departure
+import com.eva.abfahrt.domain.TransportMode
 import com.eva.abfahrt.ui.theme.AbfahrtTheme
 import org.koin.androidx.compose.koinViewModel
 import java.time.Instant
@@ -199,7 +202,22 @@ fun DeparturesContent(
                 // Offline-Tafel will man neu laden. verticalScroll an einer Box
                 // ginge auch, gibt ihr aber unendliche Höhe – der Text stünde
                 // dann oben statt in der Mitte.
-                LazyColumn(modifier = Modifier.fillMaxSize()) {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    // contentPadding statt padding am Modifier: Der Abstand liegt
+                    // innen, beim Scrollen laufen die Karten bis an den Rand,
+                    // und die letzte Karte endet nicht an der Bildschirmkante.
+                    // Bei leerer Tafel ohne Abstand, sonst wäre das Element mit
+                    // fillParentMaxSize höher als der Platz und liesse sich ein
+                    // Stück scrollen.
+                    contentPadding = if (content.departures.isEmpty()) {
+                        PaddingValues()
+                    } else {
+                        PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+                    },
+                    // Abstand zwischen den Karten; kein Spacer pro Element nötig.
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
                     if (content.departures.isEmpty()) {
                         item(key = "empty") {
                             Box(Modifier.fillParentMaxSize(), Alignment.Center) {
@@ -264,54 +282,68 @@ private fun DeparturesError(
 }
 
 /**
- * Eine Zeile der Abfahrtstafel.
+ * Eine Abfahrt als Karte. Die Karte hebt sich farblich vom Hintergrund ab
+ * (`surfaceContainerHighest`), so sind die Einträge ohne Trennlinien
+ * unterscheidbar.
  */
 @Composable
 fun DepartureRow(
     departure: Departure,
     modifier: Modifier = Modifier,
 ) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = departure.line,
-            style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.width(64.dp),
-        )
-
-        Column(modifier = Modifier.weight(1f)) {
+    // modifier an die Karte, das Padding an die Row darin: Sonst läge der
+    // Abstand ausserhalb der Karte, und der Inhalt klebte am Kartenrand.
+    Card(modifier = modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             Text(
-                text = departure.destination,
-                style = MaterialTheme.typography.bodyLarge,
-            )
-            // Nur anzeigen, wenn vorhanden - Busse haben kein Gleis.
-            departure.platform?.let { platform ->
-                Text(
-                    text = platform,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-
-        Column(horizontalAlignment = Alignment.End) {
-            Text(
-                text = timeFormatter.format(departure.scheduledDeparture),
+                text = departure.line,
                 style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.width(64.dp),
             )
-            if (departure.isDelayed) {
+
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "+${departure.delayMinutes}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.error,
+                    text = departure.destination,
+                    style = MaterialTheme.typography.bodyLarge,
                 )
+                // Nur anzeigen, wenn die API eine Abfahrtsstelle liefert.
+                departure.platform?.let { platform ->
+                    Text(
+                        text = stringResource(platformLabelRes(departure.mode), platform),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+
+            Column(horizontalAlignment = Alignment.End) {
+                Text(
+                    text = timeFormatter.format(departure.scheduledDeparture),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                if (departure.isDelayed) {
+                    Text(
+                        text = "+${departure.delayMinutes}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
             }
         }
     }
+}
+
+/** Zug am Gleis, Bus und Tram an der Kante, Schiff am Steg. */
+@StringRes
+private fun platformLabelRes(mode: TransportMode): Int = when (mode) {
+    TransportMode.Train -> R.string.platform_train
+    TransportMode.Bus, TransportMode.Tram -> R.string.platform_bus_tram
+    TransportMode.Ship -> R.string.platform_ship
 }
 
 /**
@@ -344,6 +376,14 @@ private val sampleDepartures = listOf(
         destination = "Brig",
         scheduledDeparture = Instant.ofEpochSecond(1797695400),
         platform = "7",
+    ),
+    Departure(
+        id = "3",
+        line = "B 20",
+        destination = "Bern, Länggasse",
+        scheduledDeparture = Instant.ofEpochSecond(1797695700),
+        platform = "F",
+        mode = TransportMode.Bus,
     ),
 )
 

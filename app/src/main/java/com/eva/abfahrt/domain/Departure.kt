@@ -20,8 +20,13 @@ data class Departure(
     val scheduledDeparture: Instant,
     /** Verspätung in Minuten; 0, wenn pünktlich oder keine Echtzeitdaten. */
     val delayMinutes: Int = 0,
-    /** Gleis oder Kante, z. B. "5E-H". Null bei Bussen und Trams. */
+    /**
+     * Gleis, Kante oder Steg ohne Bezeichnung, z. B. "5E-H" oder "F". Busse
+     * und Trams haben meist auch eine; `null`, wenn die API keine liefert.
+     */
     val platform: String? = null,
+    /** Entscheidet, ob [platform] als Gleis, Kante oder Steg angezeigt wird. */
+    val mode: TransportMode = TransportMode.Train,
 ) {
     /** True, sobald die Verspätung angezeigt werden soll. */
     val isDelayed: Boolean

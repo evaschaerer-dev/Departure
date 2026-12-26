@@ -5,6 +5,7 @@ import androidx.sqlite.driver.AndroidSQLiteDriver
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import kotlinx.coroutines.test.runTest
+import com.eva.abfahrt.domain.TransportMode
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -33,7 +34,11 @@ class BoardCacheDaoTest {
         db.close()
     }
 
-    private fun departure(stationId: String, id: String) = CachedDepartureEntity(
+    private fun departure(
+        stationId: String,
+        id: String,
+        mode: TransportMode = TransportMode.Train,
+    ) = CachedDepartureEntity(
         stationId = stationId,
         departureId = id,
         line = "S 1",
@@ -41,7 +46,26 @@ class BoardCacheDaoTest {
         scheduledDeparture = 1_800_000_000,
         delayMinutes = 0,
         platform = null,
+        transportMode = mode,
     )
+
+    /** Room speichert das enum als Text und muss es wieder zurückverwandeln. */
+    @Test
+    fun keepsTheTransportMode() = runTest {
+        dao.replaceBoard(
+            board = CachedBoardEntity("8576646", "Bern, Bahnhof", 1_000),
+            departures = listOf(
+                departure("8576646", "bus", TransportMode.Bus),
+                departure("8576646", "tram", TransportMode.Tram),
+            ),
+            deleteOlderThan = 0,
+        )
+
+        assertEquals(
+            setOf(TransportMode.Bus, TransportMode.Tram),
+            dao.departuresOf("8576646").map { it.transportMode }.toSet(),
+        )
+    }
 
     @Test
     fun findsBoardByIdOrByNameIgnoringCase() = runTest {

@@ -29,4 +29,8 @@
 
     <!-- Offline-Anzeige; %1$s = Uhrzeit HH:mm -->
     <string name="offline_since">Offline – Stand %1$s</string>
+    <!-- Abfahrtsstelle; %1$s ist die Bezeichnung der API, z. B. "7" oder "F". -->
+    <string name="platform_train">Gleis %1$s</string>
+    <string name="platform_bus_tram">Kante %1$s</string>
+    <string name="platform_ship">Steg %1$s</string>
 </resources>

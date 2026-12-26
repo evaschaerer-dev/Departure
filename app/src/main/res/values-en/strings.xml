@@ -28,4 +28,7 @@
 
     <!-- Offline-Anzeige; %1$s = Uhrzeit HH:mm -->
     <string name="offline_since">Offline – as of %1$s</string>
+    <string name="platform_train">Platform %1$s</string>
+    <string name="platform_bus_tram">Stand %1$s</string>
+    <string name="platform_ship">Pier %1$s</string>
 </resources>

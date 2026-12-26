@@ -5,6 +5,7 @@ import com.eva.abfahrt.data.remote.dto.StationDto
 import com.eva.abfahrt.data.remote.dto.StationboardResponseDto
 import com.eva.abfahrt.domain.Departure
 import com.eva.abfahrt.domain.Station
+import com.eva.abfahrt.domain.TransportMode
 import java.time.Instant
 
 /**
@@ -46,5 +47,14 @@ fun JourneyDto.toDeparture(): Departure? {
         scheduledDeparture = Instant.ofEpochSecond(timestamp),
         delayMinutes = stop.delay ?: 0,
         platform = stop.platform?.takeIf { it.isNotBlank() },
+        mode = transportModeOf(category),
     )
+}
+
+/** Kategorien aus echten Antworten, siehe [TransportMode]. */
+internal fun transportModeOf(category: String?): TransportMode = when (category) {
+    "B" -> TransportMode.Bus
+    "T" -> TransportMode.Tram
+    "BAT" -> TransportMode.Ship
+    else -> TransportMode.Train
 }

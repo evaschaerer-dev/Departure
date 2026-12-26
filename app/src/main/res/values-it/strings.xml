@@ -28,4 +28,7 @@
 
     <!-- Offline-Anzeige; %1$s = Uhrzeit HH:mm -->
     <string name="offline_since">Offline – dati delle %1$s</string>
+    <string name="platform_train">Binario %1$s</string>
+    <string name="platform_bus_tram">Corsia %1$s</string>
+    <string name="platform_ship">Pontile %1$s</string>
 </resources>

@@ -10,6 +10,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.eva.abfahrt.R
 import com.eva.abfahrt.domain.Departure
+import com.eva.abfahrt.domain.TransportMode
 import com.eva.abfahrt.ui.theme.AbfahrtTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -88,6 +89,22 @@ class DeparturesContentTest {
 
         composeRule.onNodeWithText(expectedOfflineText).assertIsDisplayed()
         composeRule.onNodeWithText(context.getString(R.string.departures_empty)).assertIsDisplayed()
+    }
+
+    @Test
+    fun labelsThePlatformByTransportMode() {
+        val train = departure.copy(id = "train", platform = "7")
+        val bus = departure.copy(
+            id = "bus",
+            line = "B 20",
+            destination = "Bern, Länggasse",
+            platform = "F",
+            mode = TransportMode.Bus,
+        )
+        show(DeparturesUiState.Content.Success(listOf(train, bus)))
+
+        composeRule.onNodeWithText(context.getString(R.string.platform_train, "7")).assertIsDisplayed()
+        composeRule.onNodeWithText(context.getString(R.string.platform_bus_tram, "F")).assertIsDisplayed()
     }
 
     @Test

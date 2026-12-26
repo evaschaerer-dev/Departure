@@ -12,6 +12,7 @@ fun Departure.toCachedEntity(stationId: String) = CachedDepartureEntity(
     scheduledDeparture = scheduledDeparture.epochSecond,
     delayMinutes = delayMinutes,
     platform = platform,
+    transportMode = mode,
 )
 
 fun CachedDepartureEntity.toDeparture() = Departure(
@@ -21,6 +22,7 @@ fun CachedDepartureEntity.toDeparture() = Departure(
     scheduledDeparture = Instant.ofEpochSecond(scheduledDeparture),
     delayMinutes = delayMinutes,
     platform = platform,
+    mode = transportMode,
 )
 
 fun CachedBoardEntity.toStation() = Station(id = stationId, name = stationName)

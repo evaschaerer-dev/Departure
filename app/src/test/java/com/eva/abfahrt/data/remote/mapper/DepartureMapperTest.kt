@@ -1,6 +1,7 @@
 package com.eva.abfahrt.data.remote.mapper
 
 import com.eva.abfahrt.data.remote.dto.StationboardResponseDto
+import com.eva.abfahrt.domain.TransportMode
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -51,8 +52,44 @@ class DepartureMapperTest {
         assertEquals("S 4", departure.line)
         assertEquals("Thun", departure.destination)
         assertEquals("5E-H", departure.platform)
+        assertEquals(TransportMode.Train, departure.mode)
         assertEquals(3, departure.delayMinutes)
         assertEquals(Instant.ofEpochSecond(1797694920), departure.scheduledDeparture)
+    }
+
+    /**
+     * Echte Einträge von "Bern, Bahnhof" und "Luzern, Bahnhofquai" (gekürzt):
+     * Auch Busse und Schiffe haben eine Abfahrtsstelle, nur heisst sie anders.
+     */
+    @Test
+    fun derivesTransportModeFromCategory() {
+        val busAndShip = """
+            {"stationboard":[
+              {"stop":{"departureTimestamp":1798319220,"delay":2,"platform":"F"},
+               "name":"013711","category":"B","number":"20","to":"Bern, Länggasse"},
+              {"stop":{"departureTimestamp":1798319220,"delay":null,"platform":"3"},
+               "name":"000831","category":"BAT","number":"3602","to":"Kehrsiten-Bürgenstock"}
+            ]}
+        """.trimIndent()
+
+        val (bus, ship) = json.decodeFromString<StationboardResponseDto>(busAndShip).toDepartures()
+
+        assertEquals(TransportMode.Bus, bus.mode)
+        assertEquals("F", bus.platform)
+        assertEquals(TransportMode.Ship, ship.mode)
+        assertEquals("3", ship.platform)
+    }
+
+    @Test
+    fun mapsCategoriesToTransportModes() {
+        assertEquals(TransportMode.Bus, transportModeOf("B"))
+        assertEquals(TransportMode.Tram, transportModeOf("T"))
+        assertEquals(TransportMode.Ship, transportModeOf("BAT"))
+        assertEquals(TransportMode.Train, transportModeOf("IC"))
+        assertEquals(TransportMode.Train, transportModeOf("S"))
+        // Unbekannt oder fehlend: Zug, denn die meisten Kategorien sind Züge.
+        assertEquals(TransportMode.Train, transportModeOf("FUN"))
+        assertEquals(TransportMode.Train, transportModeOf(null))
     }
 
     @Test

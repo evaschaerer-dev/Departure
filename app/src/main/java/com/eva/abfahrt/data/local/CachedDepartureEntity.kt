@@ -2,6 +2,7 @@ package com.eva.abfahrt.data.local
 
 import androidx.room3.ColumnInfo
 import androidx.room3.Entity
+import com.eva.abfahrt.domain.TransportMode
 
 /**
  * Eine Zeile einer zwischengespeicherten Tafel.
@@ -26,4 +27,11 @@ data class CachedDepartureEntity(
     @ColumnInfo(name = "delay_minutes")
     val delayMinutes: Int,
     val platform: String?,
+    /**
+     * Room speichert ein enum als Text (`"Bus"`). Der Default gilt für
+     * Zeilen, die schon vor Version 3 im Cache lagen – ohne ihn könnte die
+     * AutoMigration keine NOT-NULL-Spalte anfügen.
+     */
+    @ColumnInfo(name = "transport_mode", defaultValue = "Train")
+    val transportMode: TransportMode,
 )

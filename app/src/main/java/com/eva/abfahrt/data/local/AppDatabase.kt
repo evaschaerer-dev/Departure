@@ -14,6 +14,9 @@ import androidx.room3.RoomDatabase
  * schreibt Room selbst (`AutoMigration`): Es vergleicht dafür
  * `schemas/…/1.json` mit dem neuen Schema. Für neue Tabellen reicht das;
  * umbenannte oder gelöschte Spalten bräuchten eine `AutoMigrationSpec`.
+ *
+ * Version 3 ergänzt `cached_departure.transport_mode`. Eine neue Spalte mit
+ * Default kann Room ebenfalls selbst migrieren.
  */
 @Database(
     entities = [
@@ -21,8 +24,11 @@ import androidx.room3.RoomDatabase
         CachedBoardEntity::class,
         CachedDepartureEntity::class,
     ],
-    version = 2,
-    autoMigrations = [AutoMigration(from = 1, to = 2)],
+    version = 3,
+    autoMigrations = [
+        AutoMigration(from = 1, to = 2),
+        AutoMigration(from = 2, to = 3),
+    ],
 )
 abstract class AppDatabase : RoomDatabase() {
 
