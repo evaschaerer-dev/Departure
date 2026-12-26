@@ -1,12 +1,20 @@
 package com.eva.abfahrt.di
 
 import com.eva.abfahrt.ui.departures.DeparturesViewModel
-import org.koin.core.module.dsl.viewModelOf
+import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
 val viewModelModule = module {
 
-    // viewModelOf(::X) liest die Konstruktor-Parameter selbst aus und löst sie
-    // über die anderen Module auf – hier also DepartureRepository.
-    viewModelOf(::DeparturesViewModel)
+    // Ausgeschrieben statt viewModelOf(::DeparturesViewModel): viewModelOf
+    // würde auch für timeSource ein get() aufrufen und den Default-Wert
+    // ignorieren. So gilt der Default, und nur die Tests setzen eine andere Uhr.
+    viewModel {
+        DeparturesViewModel(
+            departureRepository = get(),
+            stationRepository = get(),
+            favoritesRepository = get(),
+            locationProvider = get(),
+        )
+    }
 }

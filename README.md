@@ -25,7 +25,7 @@ Android-App in Kotlin und Jetpack Compose. Portfolio-Projekt – entsteht
 - [x] Favoriten lokal speichern
 - [x] Offline-Anzeige der zuletzt geladenen Daten
 - [x] Pull-to-Refresh
-- [ ] Automatische Aktualisierung der Tafel
+- [x] Automatische Aktualisierung der Tafel (alle 60 s, solange sichtbar)
 
 ## Tech-Stack
 
@@ -85,6 +85,13 @@ bleibt der Cache aussen vor – die API hat ja geantwortet.
 Pull-to-Refresh lädt die Tafel neu, ohne sie durch einen Ladekreis zu
 ersetzen: Der Zustand kennt dafür ein eigenes `isRefreshing` neben
 `Content.Loading`. Die alten Abfahrten bleiben sichtbar, bis die neuen da sind.
+
+Alle 60 Sekunden aktualisiert sich die Tafel still von selbst – aber nur,
+solange der Screen sichtbar ist. `LifecycleStartEffect` startet die
+Schleife bei `ON_START` und beendet sie bei `ON_STOP`; im Hintergrund geht
+keine Anfrage raus. Kommt die App nach längerer Pause zurück, lädt sie sofort
+neu statt erst nach einer Minute. Die Wartezeit misst eine injizierte
+`TimeSource`, im Test die virtuelle Zeit von `kotlinx-coroutines-test`.
 
 Repositories und der Standortzugriff sind als Interface in `domain` definiert
 und lassen sich in Tests durch Fakes ersetzen. Fehler werden als Werte

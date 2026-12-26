@@ -26,12 +26,23 @@ import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
+import kotlin.time.ComparableTimeMark
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TimeSource
 
 class DeparturesViewModel(
     private val departureRepository: DepartureRepository,
     private val stationRepository: StationRepository,
     private val favoritesRepository: FavoritesRepository,
     private val locationProvider: LocationProvider,
+    /**
+     * Woher "wie lange ist das her" kommt. In der App die monotone Systemuhr,
+     * im Test `testScheduler.timeSource` – dann läuft sie mit der virtuellen
+     * Zeit von `delay` und `advanceTimeBy` mit.
+     */
+    private val timeSource: TimeSource.WithComparableMarks = TimeSource.Monotonic,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(DeparturesUiState())
@@ -39,6 +50,11 @@ class DeparturesViewModel(
 
     private val searchQuery = MutableStateFlow("")
     private var loadJob: Job? = null
+
+    private var autoRefreshJob: Job? = null
+
+    /** Wann die angezeigte Tafel geladen wurde; `null`, solange keine da ist. */
+    private var lastLoaded: ComparableTimeMark? = null
 
     init {
         load(DEFAULT_STATION)
@@ -108,10 +124,45 @@ class DeparturesViewModel(
      * einen Spinner zu ersetzen.
      */
     fun onRefresh() {
-        val state = _uiState.value
-        // Kanonischer Name, falls eine Tafel da ist. Nach einem Fehler gibt es
-        // keine currentStation – dann die zuletzt gewählte Eingabe.
-        load(station = state.currentStation?.name ?: state.station, isRefresh = true)
+        load(station = stationToRefresh(), mode = LoadMode.PullToRefresh)
+    }
+
+    /**
+     * Vom Screen aufgerufen, sobald er sichtbar wird (`LifecycleStartEffect`).
+     */
+    fun startAutoRefresh() {
+        // onStart kann zweimal kommen, ohne onStop dazwischen – dann läuft die
+        // Schleife schon, und eine zweite würde die Anfragen verdoppeln.
+        if (autoRefreshJob?.isActive == true) return
+
+        // launch startet eine Coroutine und gibt sofort ihren Job zurück. Über
+        // den Job lässt sie sich später abbrechen (stopAutoRefresh).
+        autoRefreshJob = viewModelScope.launch {
+            // Endlos ist hier gewollt: Die Schleife endet, wenn der Job
+            // abgebrochen wird. delay() und join() prüfen das und werfen dann
+            // eine CancellationException, die die Coroutine sauber beendet.
+            while (true) {
+                // Lädt gerade etwas (Start, Suche, Pull-to-Refresh), darauf
+                // warten statt es abzubrechen. Danach zählt die Wartezeit ab
+                // dessen Ende.
+                loadJob?.join()
+                delay(timeUntilNextRefresh())
+
+                // Während des Wartens eine andere Haltestelle gesucht? Dann
+                // nicht dazwischenfunken, sondern oben auf sie warten.
+                if (loadJob?.isActive == true) continue
+
+                load(station = stationToRefresh(), mode = LoadMode.Silent)
+            }
+        }
+    }
+
+    /** Vom Screen aufgerufen, sobald er nicht mehr sichtbar ist. */
+    fun stopAutoRefresh() {
+        // Bricht nur die Warteschleife ab. Eine gerade laufende Anfrage ist
+        // ein eigener Job (loadJob) und darf noch fertig werden.
+        autoRefreshJob?.cancel()
+        autoRefreshJob = null
     }
 
     fun dismissLocationProblem() {
@@ -172,6 +223,24 @@ class DeparturesViewModel(
             .launchIn(viewModelScope)
     }
 
+    /**
+     * Kanonischer Name, falls eine Tafel da ist. Nach einem Fehler gibt es
+     * keine currentStation – dann die zuletzt gewählte Eingabe.
+     */
+    private fun stationToRefresh(): String {
+        val state = _uiState.value
+        return state.currentStation?.name ?: state.station
+    }
+
+    /**
+     * Restliche Wartezeit bis zur nächsten Aktualisierung. Ist die Tafel schon
+     * älter als das Intervall (App war im Hintergrund), sofort.
+     */
+    private fun timeUntilNextRefresh(): Duration {
+        val elapsed = lastLoaded?.elapsedNow() ?: return AUTO_REFRESH_INTERVAL
+        return (AUTO_REFRESH_INTERVAL - elapsed).coerceAtLeast(Duration.ZERO)
+    }
+
     /** Gibt `null` zurück, wenn eine Haltestelle gefunden und geladen wurde. */
     private suspend fun loadNearestStation(
         location: LocationResult.Success,
@@ -196,8 +265,7 @@ class DeparturesViewModel(
     }
 
     /**
-     * @param isRefresh `true` bei Pull-to-Refresh: Die alte Tafel bleibt
-     *   stehen, statt Loading dreht nur der Indikator.
+     * @param mode Was während des Ladens zu sehen ist, siehe [LoadMode].
      *
      * `isRefreshing` wird ohne `finally` zurückgesetzt: Abgebrochen wird ein
      * Ladevorgang nur durch den nächsten `load()`, und der setzt den Wert
@@ -205,24 +273,31 @@ class DeparturesViewModel(
      * neuen – zweimal kurz hintereinander gezogen, schaltete es den
      * Indikator des zweiten Refresh aus, während der noch lädt.
      */
-    private fun load(station: String, isRefresh: Boolean = false) {
+    private fun load(station: String, mode: LoadMode = LoadMode.Initial) {
         loadJob?.cancel()
         loadJob = viewModelScope.launch {
             _uiState.update {
-                if (isRefresh) {
-                    it.copy(isRefreshing = true)
-                } else {
+                when (mode) {
                     // currentStation zurücksetzen: Sonst zeigt der Stern während
                     // des Ladens noch den Favoritenstatus der vorherigen Haltestelle.
-                    it.copy(
+                    LoadMode.Initial -> it.copy(
                         content = DeparturesUiState.Content.Loading,
                         currentStation = null,
                         isRefreshing = false,
                     )
+
+                    LoadMode.PullToRefresh -> it.copy(isRefreshing = true)
+
+                    // Nichts anzeigen: Ein Spinner jede Minute würde stören.
+                    LoadMode.Silent -> it
                 }
             }
 
             val result = departureRepository.getDepartures(station)
+            // Auch nach einem Fehler: Sonst wäre die Tafel für
+            // timeUntilNextRefresh() immer "zu alt", und die Schleife fragte
+            // ohne Pause wieder und wieder an.
+            lastLoaded = timeSource.markNow()
 
             _uiState.update {
                 when (result) {
@@ -265,8 +340,26 @@ class DeparturesViewModel(
         _uiState.update { it.copy(suggestions = emptyList()) }
     }
 
+    /**
+     * Wie [load] die Tafel anzeigt, während sie lädt. Ein enum statt zweier
+     * Boolean: "Pull-to-Refresh und gleichzeitig still" kann es so gar nicht
+     * geben, und das `when` oben prüft der Compiler auf Vollständigkeit.
+     */
+    private enum class LoadMode {
+        /** Neue Haltestelle: Spinner statt Tafel. */
+        Initial,
+
+        /** Gezogen: alte Tafel bleibt, Indikator dreht sich. */
+        PullToRefresh,
+
+        /** Automatisch: alte Tafel bleibt, keine Anzeige. */
+        Silent,
+    }
+
     private companion object {
         const val SUGGESTION_DEBOUNCE_MS = 300L
         const val MIN_QUERY_LENGTH = 2
+
+        val AUTO_REFRESH_INTERVAL = 60.seconds
     }
 }

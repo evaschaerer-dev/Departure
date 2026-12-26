@@ -29,6 +29,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.eva.abfahrt.R
 import com.eva.abfahrt.domain.DataError
@@ -50,6 +51,14 @@ fun DeparturesScreen(
     viewModel: DeparturesViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    // Der Block läuft bei ON_START, onStopOrDispose bei ON_STOP oder wenn das
+    // Composable verschwindet. Anders als LaunchedEffect hört das auf den
+    // Lifecycle: App im Hintergrund oder Bildschirm aus = keine Anfragen.
+    LifecycleStartEffect(viewModel) {
+        viewModel.startAutoRefresh()
+        onStopOrDispose { viewModel.stopAutoRefresh() }
+    }
 
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestMultiplePermissions(),
