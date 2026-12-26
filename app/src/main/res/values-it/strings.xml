@@ -21,4 +21,8 @@
     <string name="error_not_found">Questa fermata non ci risulta. Forse un errore di battitura?</string>
     <string name="error_unknown">Qualcosa è andato storto.</string>
     <string name="retry">Riprova</string>
+
+    <!-- Favoriten -->
+    <string name="favorite_toggle">Preferito</string>
+    <string name="favorites_label">Preferiti</string>
 </resources>

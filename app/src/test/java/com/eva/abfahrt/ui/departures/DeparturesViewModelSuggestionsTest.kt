@@ -3,13 +3,17 @@ package com.eva.abfahrt.ui.departures
 import com.eva.abfahrt.domain.DataError
 import com.eva.abfahrt.domain.DepartureRepository
 import com.eva.abfahrt.domain.DepartureResult
+import com.eva.abfahrt.domain.FavoritesRepository
+import com.eva.abfahrt.domain.Station
 import com.eva.abfahrt.domain.LocationProvider
 import com.eva.abfahrt.domain.StationRepository
 import com.eva.abfahrt.domain.StationSuggestion
 import com.eva.abfahrt.domain.SuggestionsResult
 import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.every
 import io.mockk.mockk
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
@@ -38,6 +42,7 @@ class DeparturesViewModelSuggestionsTest {
 
     private val departureRepository: DepartureRepository = mockk()
     private val stationRepository: StationRepository = mockk()
+    private val favoritesRepository: FavoritesRepository = mockk()
     private val locationProvider: LocationProvider = mockk()
 
     private val bern = StationSuggestion(id = "8507000", name = "Bern")
@@ -46,6 +51,7 @@ class DeparturesViewModelSuggestionsTest {
     @Before
     fun setUp() {
         Dispatchers.setMain(StandardTestDispatcher())
+        every { favoritesRepository.observeFavorites() } returns MutableStateFlow(emptyList<Station>())
         coEvery { departureRepository.getDepartures(any()) } returns
             DepartureResult.Success(TEST_STATION, emptyList())
         coEvery { stationRepository.searchStations(any()) } returns
@@ -60,6 +66,7 @@ class DeparturesViewModelSuggestionsTest {
     private fun viewModel() = DeparturesViewModel(
         departureRepository = departureRepository,
         stationRepository = stationRepository,
+        favoritesRepository = favoritesRepository,
         locationProvider = locationProvider,
     )
 
@@ -133,6 +140,8 @@ class DeparturesViewModelSuggestionsTest {
 
     @Test
     fun clickingASuggestionLoadsItAndClosesTheList() = runTest {
+        coEvery { departureRepository.getDepartures("Bern, Bahnhof") } returns
+            DepartureResult.Success(Station(bernBahnhof.id, bernBahnhof.name), emptyList())
         val viewModel = viewModel()
         viewModel.onQueryChange("Bern")
         advanceUntilIdle()

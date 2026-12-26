@@ -8,8 +8,9 @@ Android-App in Kotlin und Jetpack Compose. Portfolio-Projekt – entsteht
 öffentlich, Schritt für Schritt.
 
 > **Status (Dezember 2026):** Die erste vertikale Scheibe läuft – von der
-> Eingabe mit Vorschlägen über die API bis zur Abfahrtstafel. Favoriten, Offline-Anzeige und
-> Navigation zwischen mehreren Screens folgen.
+> Eingabe mit Vorschlägen über die API bis zur Abfahrtstafel, dazu lokal
+> gespeicherte Favoriten. Offline-Anzeige und Navigation zwischen mehreren
+> Screens folgen.
 
 ## Funktionen
 
@@ -21,7 +22,7 @@ Android-App in Kotlin und Jetpack Compose. Portfolio-Projekt – entsteht
       in den Systemeinstellungen wählbar
 - [x] Adaptive Icon mit Monochrome-Ebene für Themed Icons
 - [x] Haltestellensuche mit Vorschlägen während der Eingabe
-- [ ] Favoriten lokal speichern
+- [x] Favoriten lokal speichern
 - [ ] Offline-Anzeige der zuletzt geladenen Daten
 - [ ] Pull-to-Refresh und automatische Aktualisierung
 
@@ -34,9 +35,10 @@ Android-App in Kotlin und Jetpack Compose. Portfolio-Projekt – entsteht
 | Nebenläufigkeit | Coroutines, Flow                       |
 | Netzwerk        | Retrofit, kotlinx.serialization, OkHttp|
 | Standort        | Fused Location Provider (Play Services)|
+| Lokale Daten    | Room 3 (KSP)                           |
 | DI              | Koin                                   |
 | Tests           | JUnit, MockK, Turbine                  |
-| Geplant         | Navigation Compose, Room               |
+| Geplant         | Navigation Compose                     |
 
 ## Architektur
 
@@ -47,6 +49,7 @@ com.eva.abfahrt
 ├── data
 │   ├── remote     Retrofit-API, DTOs, Mapper auf Domain-Modelle
 │   ├── repo       Repository-Implementierungen
+│   ├── local      Room-Datenbank für Favoriten
 │   └── location   Standortzugriff über Play Services
 ├── domain         Modelle, Repository- und LocationProvider-Interfaces
 ├── ui/departures  Screen, Composables, ViewModel, UiState
@@ -64,6 +67,12 @@ Suchtexte: `debounce` (300 ms) wartet, bis nicht mehr getippt wird, und
 `mapLatest` bricht eine noch laufende Anfrage ab, sobald neuer Text kommt. So
 kann keine langsame Antwort auf „Be“ die schnellere auf „Bern“ überschreiben.
 Eingaben unter zwei Zeichen lösen keine Anfrage aus.
+
+Favoriten liegen in einer Room-Datenbank und werden über die id der
+Haltestelle gespeichert, nicht über den eingetippten Namen – die API macht aus
+„bern“ die Haltestelle 8507000 „Bern“. Das ViewModel beobachtet die Tabelle als
+`Flow`: Nach dem Hinzufügen oder Entfernen sendet Room die neue Liste von
+selbst, niemand muss etwas neu laden.
 
 Repositories und der Standortzugriff sind als Interface in `domain` definiert
 und lassen sich in Tests durch Fakes ersetzen. Fehler werden als Werte
@@ -92,6 +101,8 @@ erwarten würde:
   Relevanz sortiert, nicht alphabetisch.
 - Die Textsuche versteht `zurich` als „Zürich“, die Umschreibung `Zuer`
   dagegen nicht.
+- `/stationboard` löst die Eingabe auf und liefert id und kanonischen Namen
+  zurück: `station=zurich` ergibt „Zürich HB“.
 
 ## Entwicklung
 

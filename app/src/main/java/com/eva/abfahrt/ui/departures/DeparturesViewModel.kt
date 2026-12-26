@@ -4,8 +4,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.eva.abfahrt.domain.DepartureRepository
 import com.eva.abfahrt.domain.DepartureResult
+import com.eva.abfahrt.domain.FavoritesRepository
 import com.eva.abfahrt.domain.LocationProvider
 import com.eva.abfahrt.domain.LocationResult
+import com.eva.abfahrt.domain.Station
 import com.eva.abfahrt.domain.StationRepository
 import com.eva.abfahrt.domain.StationResult
 import com.eva.abfahrt.domain.StationSuggestion
@@ -28,6 +30,7 @@ import kotlinx.coroutines.launch
 class DeparturesViewModel(
     private val departureRepository: DepartureRepository,
     private val stationRepository: StationRepository,
+    private val favoritesRepository: FavoritesRepository,
     private val locationProvider: LocationProvider,
 ) : ViewModel() {
 
@@ -40,6 +43,7 @@ class DeparturesViewModel(
     init {
         load(DEFAULT_STATION)
         observeSuggestions()
+        observeFavorites()
     }
 
     fun onQueryChange(query: String) {
@@ -58,6 +62,33 @@ class DeparturesViewModel(
     }
 
     fun dismissSuggestions() = clearSuggestions()
+
+    /** Wie ein Vorschlag: Tafel der Favoriten-Haltestelle laden. */
+    fun onFavoriteClick(station: Station) {
+        clearSuggestions()
+        _uiState.update {
+            it.copy(query = station.name, station = station.name, locationProblem = null)
+        }
+        load(station.name)
+    }
+
+    /**
+     * Stern neben der Haltestelle. Die Favoritenliste im Zustand wird hier
+     * bewusst nicht angefasst: Sie kommt über [observeFavorites] zurück.
+     */
+    fun onToggleFavorite() {
+        val state = _uiState.value
+        // Ohne aufgelöste Haltestelle (lädt noch, Fehler) gibt es nichts zu speichern.
+        val station = state.currentStation ?: return
+
+        viewModelScope.launch {
+            if (state.isFavorite) {
+                favoritesRepository.remove(station.id)
+            } else {
+                favoritesRepository.add(station)
+            }
+        }
+    }
 
     fun onSearch() {
         clearSuggestions()
@@ -119,6 +150,17 @@ class DeparturesViewModel(
             .launchIn(viewModelScope)
     }
 
+    /**
+     * Room sendet bei jeder Änderung der Tabelle die komplette neue Liste.
+     * Hier wird sie nur in den Zustand übernommen – nach add/remove muss
+     * niemand etwas neu laden.
+     */
+    private fun observeFavorites() {
+        favoritesRepository.observeFavorites()
+            .onEach { favorites -> _uiState.update { it.copy(favorites = favorites) } }
+            .launchIn(viewModelScope)
+    }
+
     /** Gibt `null` zurück, wenn eine Haltestelle gefunden und geladen wurde. */
     private suspend fun loadNearestStation(
         location: LocationResult.Success,
@@ -145,17 +187,29 @@ class DeparturesViewModel(
     private fun load(station: String) {
         loadJob?.cancel()
         loadJob = viewModelScope.launch {
-            _uiState.update { it.copy(content = DeparturesUiState.Content.Loading) }
-
-            val content = when (val result = departureRepository.getDepartures(station)) {
-                is DepartureResult.Success ->
-                    DeparturesUiState.Content.Success(result.departures)
-
-                is DepartureResult.Failure ->
-                    DeparturesUiState.Content.Error(result.error)
+            // currentStation zurücksetzen: Sonst zeigt der Stern während des
+            // Ladens noch den Favoritenstatus der vorherigen Haltestelle.
+            _uiState.update {
+                it.copy(content = DeparturesUiState.Content.Loading, currentStation = null)
             }
 
-            _uiState.update { it.copy(content = content) }
+            val result = departureRepository.getDepartures(station)
+
+            _uiState.update {
+                when (result) {
+                    // station auf den kanonischen Namen setzen: Wer "bern"
+                    // eingibt, sieht über der Tafel "Bern".
+                    is DepartureResult.Success -> it.copy(
+                        station = result.station.name,
+                        currentStation = result.station,
+                        content = DeparturesUiState.Content.Success(result.departures),
+                    )
+
+                    is DepartureResult.Failure -> it.copy(
+                        content = DeparturesUiState.Content.Error(result.error),
+                    )
+                }
+            }
         }
     }
 

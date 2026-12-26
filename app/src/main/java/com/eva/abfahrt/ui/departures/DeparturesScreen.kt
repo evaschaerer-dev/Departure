@@ -85,6 +85,21 @@ fun DeparturesScreen(
             LocationProblemBanner(problem = problem)
         }
 
+        FavoritesRow(
+            favorites = uiState.favorites,
+            onFavoriteClick = viewModel::onFavoriteClick,
+        )
+
+        // Nur mit aufgelöster Haltestelle: während des Ladens oder bei einem
+        // Fehler gäbe es nichts, was man als Favorit speichern könnte.
+        uiState.currentStation?.let { station ->
+            CurrentStationRow(
+                station = station,
+                isFavorite = uiState.isFavorite,
+                onToggleFavorite = viewModel::onToggleFavorite,
+            )
+        }
+
         DeparturesContent(
             content = uiState.content,
             onRetry = viewModel::onRetry,

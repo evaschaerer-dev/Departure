@@ -22,4 +22,8 @@
     <string name="error_not_found">Diese Haltestelle kennen wir nicht. Vielleicht ein Tippfehler?</string>
     <string name="error_unknown">Da ist etwas schiefgelaufen.</string>
     <string name="retry">Erneut versuchen</string>
+
+    <!-- Favoriten -->
+    <string name="favorite_toggle">Favorit</string>
+    <string name="favorites_label">Favoriten</string>
 </resources>

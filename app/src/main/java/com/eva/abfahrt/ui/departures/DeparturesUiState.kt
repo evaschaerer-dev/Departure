@@ -2,6 +2,7 @@ package com.eva.abfahrt.ui.departures
 
 import com.eva.abfahrt.domain.DataError
 import com.eva.abfahrt.domain.Departure
+import com.eva.abfahrt.domain.Station
 import com.eva.abfahrt.domain.StationSuggestion
 
 /**
@@ -23,8 +24,14 @@ data class DeparturesUiState(
     /** Gesetzt, wenn die Ortung nicht geklappt hat; die UI zeigt einen Hinweis. */
     val locationProblem: LocationProblem? = null,
     val content: Content = Content.Loading,
-    val suggestions: List<StationSuggestion> = emptyList()
+    val suggestions: List<StationSuggestion> = emptyList(),
+    val favorites: List<Station> = emptyList(),
+    /** Von der API aufgelöste Haltestelle der angezeigten Tafel; null solange nichts geladen ist. */
+    val currentStation: Station? = null,
 ) {
+    val isFavorite: Boolean
+        get() = currentStation != null && favorites.any { it.id == currentStation.id }
+
     sealed interface Content {
 
         data object Loading : Content

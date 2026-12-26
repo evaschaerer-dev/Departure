@@ -22,4 +22,8 @@
     <string name="error_not_found">Cet arrêt nous est inconnu. Une faute de frappe ?</string>
     <string name="error_unknown">Une erreur s’est produite.</string>
     <string name="retry">Réessayer</string>
+
+    <!-- Favoriten -->
+    <string name="favorite_toggle">Favori</string>
+    <string name="favorites_label">Favoris</string>
 </resources>
