@@ -26,4 +26,7 @@
     <!-- Favoriten -->
     <string name="favorite_toggle">Favori</string>
     <string name="favorites_label">Favoris</string>
+
+    <!-- Offline-Anzeige; %1$s = Uhrzeit HH:mm -->
+    <string name="offline_since">Hors ligne – données de %1$s</string>
 </resources>

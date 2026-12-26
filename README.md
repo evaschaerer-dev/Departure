@@ -9,8 +9,8 @@ Android-App in Kotlin und Jetpack Compose. Portfolio-Projekt – entsteht
 
 > **Status (Dezember 2026):** Die erste vertikale Scheibe läuft – von der
 > Eingabe mit Vorschlägen über die API bis zur Abfahrtstafel, dazu lokal
-> gespeicherte Favoriten. Offline-Anzeige und Navigation zwischen mehreren
-> Screens folgen.
+> gespeicherte Favoriten und eine Offline-Anzeige der zuletzt geladenen
+> Tafel. Navigation zwischen mehreren Screens folgt.
 
 ## Funktionen
 
@@ -23,7 +23,7 @@ Android-App in Kotlin und Jetpack Compose. Portfolio-Projekt – entsteht
 - [x] Adaptive Icon mit Monochrome-Ebene für Themed Icons
 - [x] Haltestellensuche mit Vorschlägen während der Eingabe
 - [x] Favoriten lokal speichern
-- [ ] Offline-Anzeige der zuletzt geladenen Daten
+- [x] Offline-Anzeige der zuletzt geladenen Daten
 - [ ] Pull-to-Refresh und automatische Aktualisierung
 
 ## Tech-Stack
@@ -37,7 +37,7 @@ Android-App in Kotlin und Jetpack Compose. Portfolio-Projekt – entsteht
 | Standort        | Fused Location Provider (Play Services)|
 | Lokale Daten    | Room 3 (KSP)                           |
 | DI              | Koin                                   |
-| Tests           | JUnit, MockK, Turbine                  |
+| Tests           | JUnit, MockK, Turbine, Compose UI Test |
 | Geplant         | Navigation Compose                     |
 
 ## Architektur
@@ -49,7 +49,7 @@ com.eva.abfahrt
 ├── data
 │   ├── remote     Retrofit-API, DTOs, Mapper auf Domain-Modelle
 │   ├── repo       Repository-Implementierungen
-│   ├── local      Room-Datenbank für Favoriten
+│   ├── local      Room-Datenbank für Favoriten und Offline-Cache
 │   └── location   Standortzugriff über Play Services
 ├── domain         Modelle, Repository- und LocationProvider-Interfaces
 ├── ui/departures  Screen, Composables, ViewModel, UiState
@@ -73,6 +73,13 @@ Haltestelle gespeichert, nicht über den eingetippten Namen – die API macht au
 „bern“ die Haltestelle 8507000 „Bern“. Das ViewModel beobachtet die Tabelle als
 `Flow`: Nach dem Hinzufügen oder Entfernen sendet Room die neue Liste von
 selbst, niemand muss etwas neu laden.
+
+Jede erfolgreich geladene Tafel landet zusätzlich im Offline-Cache. Fehlt die
+Verbindung, antwortet das Repository mit der gespeicherten Tafel und dem
+Zeitpunkt des Abrufs; die App zeigt dann „Offline – Stand HH:mm“ über den
+Abfahrten. Bereits abgefahrene Verbindungen fallen weg, Tafeln älter als ein
+Tag werden aufgeräumt. Meldet die API dagegen eine unbekannte Haltestelle,
+bleibt der Cache aussen vor – die API hat ja geantwortet.
 
 Repositories und der Standortzugriff sind als Interface in `domain` definiert
 und lassen sich in Tests durch Fakes ersetzen. Fehler werden als Werte
@@ -124,8 +131,10 @@ Einzelnen Test ausführen:
 Instrumentierte Tests brauchen ein angeschlossenes Gerät oder einen Emulator:
 
 ```bash
-./gradlew :app:connectedDebugAndroidTest
+./gradlew :app:connectedDebugAndroidTest -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true
 ```
+
+Ohne die Option deinstalliert Gradle die App nach dem Lauf – samt Favoriten.
 
 **Ortung im Emulator:** Das Emulator-Image braucht Google Play Services. Der
 Standard-Standort des Emulators liegt in Kalifornien – dort findet die App im

@@ -146,4 +146,19 @@ class DeparturesViewModelTest {
             state.content,
         )
     }
+
+    @Test
+    fun passesCachedAtFromRepositoryToContent() = runTest {
+        val cachedAt = Instant.parse("2026-12-26T07:55:00Z")
+        coEvery { departureRepository.getDepartures(DEFAULT_STATION) } returns
+            DepartureResult.Success(TEST_STATION, listOf(departure), cachedAt = cachedAt)
+
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        assertEquals(
+            DeparturesUiState.Content.Success(listOf(departure), cachedAt = cachedAt),
+            viewModel.uiState.value.content,
+        )
+    }
 }

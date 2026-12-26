@@ -4,6 +4,7 @@ import com.eva.abfahrt.domain.DataError
 import com.eva.abfahrt.domain.Departure
 import com.eva.abfahrt.domain.Station
 import com.eva.abfahrt.domain.StationSuggestion
+import java.time.Instant
 
 /**
  * Gesamter Zustand des Abfahrts-Screens – eine einzige Quelle der Wahrheit.
@@ -36,8 +37,16 @@ data class DeparturesUiState(
 
         data object Loading : Content
 
-        /** Leere Liste = Haltestelle existiert, hat gerade keine Abfahrten. */
-        data class Success(val departures: List<Departure>) : Content
+        /**
+         * Leere Liste = Haltestelle existiert, hat gerade keine Abfahrten.
+         *
+         * [cachedAt] ist `null` bei Live-Daten. Sonst stammt die Tafel aus dem
+         * Offline-Cache und die UI zeigt "Offline – Stand HH:mm".
+         */
+        data class Success(
+            val departures: List<Departure>,
+            val cachedAt: Instant? = null,
+        ) : Content
 
         data class Error(val error: DataError) : Content
     }

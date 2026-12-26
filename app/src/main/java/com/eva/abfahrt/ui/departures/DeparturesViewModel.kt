@@ -202,7 +202,10 @@ class DeparturesViewModel(
                     is DepartureResult.Success -> it.copy(
                         station = result.station.name,
                         currentStation = result.station,
-                        content = DeparturesUiState.Content.Success(result.departures),
+                        content = DeparturesUiState.Content.Success(
+                            departures = result.departures,
+                            cachedAt = result.cachedAt,
+                        ),
                     )
 
                     is DepartureResult.Failure -> it.copy(

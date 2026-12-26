@@ -129,6 +129,25 @@ private fun LocationProblemBanner(
 }
 
 /**
+ * Hinweis "Offline – Stand 08:15", wenn die Tafel aus dem Cache stammt.
+ */
+@Composable
+private fun OfflineBanner(
+    cachedAt: Instant,
+    modifier: Modifier = Modifier,
+) {
+    val time = timeFormatter.format(cachedAt)
+    Text(
+        text = stringResource(R.string.offline_since, time),
+        style = MaterialTheme.typography.bodyMedium,
+        // Nicht `error` wie beim Standort-Hinweis: Offline ist kein Fehler,
+        // die Tafel ist ja da – nur nicht ganz frisch.
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+    )
+}
+
+/**
  * Zustandslos: bekommt alles als Parameter, meldet Ereignisse als Lambda zurück.
  * Dadurch in Previews und Tests ohne ViewModel verwendbar.
  */
@@ -146,13 +165,19 @@ fun DeparturesContent(
             CircularProgressIndicator()
         }
 
-        is DeparturesUiState.Content.Success ->
+        // Hinweis auch bei leerer Liste: Dann erklärt er, warum nichts da ist
+        // (alles im Cache ist inzwischen abgefahren).
+        is DeparturesUiState.Content.Success -> Column(modifier = modifier.fillMaxSize()) {
+            content.cachedAt?.let { OfflineBanner(it) }
+
+            // Innen `Modifier`, nicht `modifier`: Der Parameter von aussen gilt
+            // schon für die Column, sonst wirkte z. B. ein Padding doppelt.
             if (content.departures.isEmpty()) {
-                Box(modifier.fillMaxSize(), Alignment.Center) {
+                Box(Modifier.fillMaxSize(), Alignment.Center) {
                     Text(stringResource(R.string.departures_empty))
                 }
             } else {
-                LazyColumn(modifier = modifier.fillMaxSize()) {
+                LazyColumn(modifier = Modifier.fillMaxSize()) {
                     // key sorgt dafür, dass Compose Zeilen wiedererkennt,
                     // wenn oben eine Abfahrt wegfällt.
                     items(items = content.departures, key = { it.id }) { departure ->
@@ -160,6 +185,7 @@ fun DeparturesContent(
                     }
                 }
             }
+        }
 
         is DeparturesUiState.Content.Error -> DeparturesError(
             error = content.error,
@@ -297,6 +323,36 @@ private fun DeparturesContentSuccessPreview() {
     AbfahrtTheme {
         DeparturesContent(
             content = DeparturesUiState.Content.Success(sampleDepartures),
+            onRetry = {},
+        )
+    }
+}
+
+/** Zeigt den Offline-Hinweis, sobald OfflineBanner und der Aufruf stehen. */
+@Preview(showBackground = true)
+@Composable
+private fun DeparturesContentOfflinePreview() {
+    AbfahrtTheme {
+        DeparturesContent(
+            content = DeparturesUiState.Content.Success(
+                departures = sampleDepartures,
+                cachedAt = Instant.ofEpochSecond(1797693300),
+            ),
+            onRetry = {},
+        )
+    }
+}
+
+/** Offline und alles im Cache schon abgefahren. */
+@Preview(showBackground = true)
+@Composable
+private fun DeparturesContentOfflineEmptyPreview() {
+    AbfahrtTheme {
+        DeparturesContent(
+            content = DeparturesUiState.Content.Success(
+                departures = emptyList(),
+                cachedAt = Instant.ofEpochSecond(1797693300),
+            ),
             onRetry = {},
         )
     }
