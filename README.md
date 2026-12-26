@@ -24,7 +24,8 @@ Android-App in Kotlin und Jetpack Compose. Portfolio-Projekt – entsteht
 - [x] Haltestellensuche mit Vorschlägen während der Eingabe
 - [x] Favoriten lokal speichern
 - [x] Offline-Anzeige der zuletzt geladenen Daten
-- [ ] Pull-to-Refresh und automatische Aktualisierung
+- [x] Pull-to-Refresh
+- [ ] Automatische Aktualisierung der Tafel
 
 ## Tech-Stack
 
@@ -80,6 +81,10 @@ Zeitpunkt des Abrufs; die App zeigt dann „Offline – Stand HH:mm“ über den
 Abfahrten. Bereits abgefahrene Verbindungen fallen weg, Tafeln älter als ein
 Tag werden aufgeräumt. Meldet die API dagegen eine unbekannte Haltestelle,
 bleibt der Cache aussen vor – die API hat ja geantwortet.
+
+Pull-to-Refresh lädt die Tafel neu, ohne sie durch einen Ladekreis zu
+ersetzen: Der Zustand kennt dafür ein eigenes `isRefreshing` neben
+`Content.Loading`. Die alten Abfahrten bleiben sichtbar, bis die neuen da sind.
 
 Repositories und der Standortzugriff sind als Interface in `domain` definiert
 und lassen sich in Tests durch Fakes ersetzen. Fehler werden als Werte

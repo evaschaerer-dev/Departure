@@ -3,11 +3,15 @@ package com.eva.abfahrt.ui.departures
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeDown
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.eva.abfahrt.R
 import com.eva.abfahrt.domain.Departure
 import com.eva.abfahrt.ui.theme.AbfahrtTheme
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -45,10 +49,18 @@ class DeparturesContentTest {
         scheduledDeparture = Instant.parse("2026-12-26T08:20:00Z"),
     )
 
-    private fun show(content: DeparturesUiState.Content) {
+    private fun show(
+        content: DeparturesUiState.Content,
+        onRefresh: () -> Unit = {},
+    ) {
         composeRule.setContent {
             AbfahrtTheme {
-                DeparturesContent(content = content, onRetry = {})
+                DeparturesContent(
+                    content = content,
+                    onRetry = {},
+                    isRefreshing = false,
+                    onRefresh = onRefresh,
+                )
             }
         }
     }
@@ -76,5 +88,28 @@ class DeparturesContentTest {
 
         composeRule.onNodeWithText(expectedOfflineText).assertIsDisplayed()
         composeRule.onNodeWithText(context.getString(R.string.departures_empty)).assertIsDisplayed()
+    }
+
+    @Test
+    fun swipingDownOnTheBoardRefreshes() {
+        var refreshes = 0
+        show(DeparturesUiState.Content.Success(listOf(departure)), onRefresh = { refreshes++ })
+
+        // Über den ganzen Inhalt wischen: swipeDown() bleibt in den Grenzen des
+        // Knotens, und eine Textzeile ist kürzer als die Auslöseschwelle (80 dp).
+        composeRule.onRoot().performTouchInput { swipeDown() }
+
+        assertEquals(1, refreshes)
+    }
+
+    /** Die leere Tafel ist nur ziehbar, wenn sie scrollt – deshalb eigener Test. */
+    @Test
+    fun swipingDownOnAnEmptyBoardRefreshes() {
+        var refreshes = 0
+        show(DeparturesUiState.Content.Success(emptyList(), cachedAt = cachedAt), onRefresh = { refreshes++ })
+
+        composeRule.onRoot().performTouchInput { swipeDown() }
+
+        assertEquals(1, refreshes)
     }
 }

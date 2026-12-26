@@ -103,6 +103,17 @@ class DeparturesViewModel(
         load(_uiState.value.station)
     }
 
+    /**
+     * Pull-to-Refresh: dieselbe Haltestelle neu laden, ohne die Tafel durch
+     * einen Spinner zu ersetzen.
+     */
+    fun onRefresh() {
+        val state = _uiState.value
+        // Kanonischer Name, falls eine Tafel da ist. Nach einem Fehler gibt es
+        // keine currentStation – dann die zuletzt gewählte Eingabe.
+        load(station = state.currentStation?.name ?: state.station, isRefresh = true)
+    }
+
     fun dismissLocationProblem() {
         _uiState.update { it.copy(locationProblem = null) }
     }
@@ -184,13 +195,31 @@ class DeparturesViewModel(
         }
     }
 
-    private fun load(station: String) {
+    /**
+     * @param isRefresh `true` bei Pull-to-Refresh: Die alte Tafel bleibt
+     *   stehen, statt Loading dreht nur der Indikator.
+     *
+     * `isRefreshing` wird ohne `finally` zurückgesetzt: Abgebrochen wird ein
+     * Ladevorgang nur durch den nächsten `load()`, und der setzt den Wert
+     * selbst. Ein `finally` im alten Job liefe dagegen *nach* dem Start des
+     * neuen – zweimal kurz hintereinander gezogen, schaltete es den
+     * Indikator des zweiten Refresh aus, während der noch lädt.
+     */
+    private fun load(station: String, isRefresh: Boolean = false) {
         loadJob?.cancel()
         loadJob = viewModelScope.launch {
-            // currentStation zurücksetzen: Sonst zeigt der Stern während des
-            // Ladens noch den Favoritenstatus der vorherigen Haltestelle.
             _uiState.update {
-                it.copy(content = DeparturesUiState.Content.Loading, currentStation = null)
+                if (isRefresh) {
+                    it.copy(isRefreshing = true)
+                } else {
+                    // currentStation zurücksetzen: Sonst zeigt der Stern während
+                    // des Ladens noch den Favoritenstatus der vorherigen Haltestelle.
+                    it.copy(
+                        content = DeparturesUiState.Content.Loading,
+                        currentStation = null,
+                        isRefreshing = false,
+                    )
+                }
             }
 
             val result = departureRepository.getDepartures(station)
@@ -206,10 +235,16 @@ class DeparturesViewModel(
                             departures = result.departures,
                             cachedAt = result.cachedAt,
                         ),
+                        isRefreshing = false,
                     )
 
+                    // Auch nach einem Refresh: Ohne Netz kommt ohnehin die
+                    // Tafel aus dem Cache (Success mit cachedAt). Hier landet
+                    // nur, was auch der Cache nicht beantworten kann.
                     is DepartureResult.Failure -> it.copy(
                         content = DeparturesUiState.Content.Error(result.error),
+                        currentStation = null,
+                        isRefreshing = false,
                     )
                 }
             }

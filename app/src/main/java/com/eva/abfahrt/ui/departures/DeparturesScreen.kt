@@ -20,6 +20,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -103,6 +104,8 @@ fun DeparturesScreen(
         DeparturesContent(
             content = uiState.content,
             onRetry = viewModel::onRetry,
+            isRefreshing = uiState.isRefreshing,
+            onRefresh = viewModel::onRefresh,
         )
     }
 }
@@ -150,11 +153,16 @@ private fun OfflineBanner(
 /**
  * Zustandslos: bekommt alles als Parameter, meldet Ereignisse als Lambda zurück.
  * Dadurch in Previews und Tests ohne ViewModel verwendbar.
+ *
+ * Pull-to-Refresh nur bei einer Tafel: Bei Loading läuft der Spinner schon,
+ * und der Fehler hat seinen eigenen Wiederholen-Button.
  */
 @Composable
 fun DeparturesContent(
     content: DeparturesUiState.Content,
     onRetry: () -> Unit,
+    isRefreshing: Boolean,
+    onRefresh: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     when (content) {
@@ -167,21 +175,34 @@ fun DeparturesContent(
 
         // Hinweis auch bei leerer Liste: Dann erklärt er, warum nichts da ist
         // (alles im Cache ist inzwischen abgefahren).
-        is DeparturesUiState.Content.Success -> Column(modifier = modifier.fillMaxSize()) {
-            content.cachedAt?.let { OfflineBanner(it) }
-
+        is DeparturesUiState.Content.Success -> PullToRefreshBox(
+            isRefreshing = isRefreshing,
+            onRefresh = onRefresh,
+            modifier = modifier.fillMaxSize(),
+        ) {
             // Innen `Modifier`, nicht `modifier`: Der Parameter von aussen gilt
-            // schon für die Column, sonst wirkte z. B. ein Padding doppelt.
-            if (content.departures.isEmpty()) {
-                Box(Modifier.fillMaxSize(), Alignment.Center) {
-                    Text(stringResource(R.string.departures_empty))
-                }
-            } else {
+            // schon für die PullToRefreshBox, sonst wirkte z. B. ein Padding doppelt.
+            Column(modifier = Modifier.fillMaxSize()) {
+                content.cachedAt?.let { OfflineBanner(it) }
+
+                // Auch die leere Tafel ist eine LazyColumn: Die Ziehgeste kommt
+                // nur bei scrollbarem Inhalt an, und gerade bei einer leeren
+                // Offline-Tafel will man neu laden. verticalScroll an einer Box
+                // ginge auch, gibt ihr aber unendliche Höhe – der Text stünde
+                // dann oben statt in der Mitte.
                 LazyColumn(modifier = Modifier.fillMaxSize()) {
-                    // key sorgt dafür, dass Compose Zeilen wiedererkennt,
-                    // wenn oben eine Abfahrt wegfällt.
-                    items(items = content.departures, key = { it.id }) { departure ->
-                        DepartureRow(departure = departure)
+                    if (content.departures.isEmpty()) {
+                        item(key = "empty") {
+                            Box(Modifier.fillParentMaxSize(), Alignment.Center) {
+                                Text(stringResource(R.string.departures_empty))
+                            }
+                        }
+                    } else {
+                        // key sorgt dafür, dass Compose Zeilen wiedererkennt,
+                        // wenn oben eine Abfahrt wegfällt.
+                        items(items = content.departures, key = { it.id }) { departure ->
+                            DepartureRow(departure = departure)
+                        }
                     }
                 }
             }
@@ -324,11 +345,27 @@ private fun DeparturesContentSuccessPreview() {
         DeparturesContent(
             content = DeparturesUiState.Content.Success(sampleDepartures),
             onRetry = {},
+            isRefreshing = false,
+            onRefresh = {},
         )
     }
 }
 
-/** Zeigt den Offline-Hinweis, sobald OfflineBanner und der Aufruf stehen. */
+/** Tafel bleibt stehen, darüber dreht der Indikator. */
+@Preview(showBackground = true)
+@Composable
+private fun DeparturesContentRefreshingPreview() {
+    AbfahrtTheme {
+        DeparturesContent(
+            content = DeparturesUiState.Content.Success(sampleDepartures),
+            onRetry = {},
+            isRefreshing = true,
+            onRefresh = {},
+        )
+    }
+}
+
+/** Offline-Hinweis über der Tafel aus dem Cache. */
 @Preview(showBackground = true)
 @Composable
 private fun DeparturesContentOfflinePreview() {
@@ -339,6 +376,8 @@ private fun DeparturesContentOfflinePreview() {
                 cachedAt = Instant.ofEpochSecond(1797693300),
             ),
             onRetry = {},
+            isRefreshing = false,
+            onRefresh = {},
         )
     }
 }
@@ -354,6 +393,8 @@ private fun DeparturesContentOfflineEmptyPreview() {
                 cachedAt = Instant.ofEpochSecond(1797693300),
             ),
             onRetry = {},
+            isRefreshing = false,
+            onRefresh = {},
         )
     }
 }
@@ -365,6 +406,8 @@ private fun DeparturesContentNetworkErrorPreview() {
         DeparturesContent(
             content = DeparturesUiState.Content.Error(DataError.Network),
             onRetry = {},
+            isRefreshing = false,
+            onRefresh = {},
         )
     }
 }
@@ -376,6 +419,8 @@ private fun DeparturesContentNotFoundPreview() {
         DeparturesContent(
             content = DeparturesUiState.Content.Error(DataError.NotFound),
             onRetry = {},
+            isRefreshing = false,
+            onRefresh = {},
         )
     }
 }

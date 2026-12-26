@@ -25,6 +25,11 @@ data class DeparturesUiState(
     /** Gesetzt, wenn die Ortung nicht geklappt hat; die UI zeigt einen Hinweis. */
     val locationProblem: LocationProblem? = null,
     val content: Content = Content.Loading,
+    /**
+     * True während Pull-to-Refresh. Bewusst getrennt von [Content.Loading]:
+     * Die alte Tafel bleibt stehen, nur der Indikator dreht sich.
+     */
+    val isRefreshing: Boolean = false,
     val suggestions: List<StationSuggestion> = emptyList(),
     val favorites: List<Station> = emptyList(),
     /** Von der API aufgelöste Haltestelle der angezeigten Tafel; null solange nichts geladen ist. */
