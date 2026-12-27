@@ -33,4 +33,7 @@
     <string name="platform_train">Gleis %1$s</string>
     <string name="platform_bus_tram">Kante %1$s</string>
     <string name="platform_ship">Steg %1$s</string>
+    <!-- Fahrtdetail -->
+    <string name="navigate_back">Zurück</string>
+    <string name="journey_not_found">Diese Fahrt ist nicht mehr verfügbar.</string>
 </resources>

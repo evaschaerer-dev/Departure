@@ -61,6 +61,7 @@ class DeparturesContentTest {
                     onRetry = {},
                     isRefreshing = false,
                     onRefresh = onRefresh,
+                    onDepartureClick = {},
                 )
             }
         }

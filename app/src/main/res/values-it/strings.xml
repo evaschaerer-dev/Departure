@@ -31,4 +31,6 @@
     <string name="platform_train">Binario %1$s</string>
     <string name="platform_bus_tram">Corsia %1$s</string>
     <string name="platform_ship">Pontile %1$s</string>
+    <string name="navigate_back">Indietro</string>
+    <string name="journey_not_found">Questa corsa non è più disponibile.</string>
 </resources>

@@ -32,4 +32,6 @@
     <string name="platform_train">Voie %1$s</string>
     <string name="platform_bus_tram">Quai %1$s</string>
     <string name="platform_ship">Débarcadère %1$s</string>
+    <string name="navigate_back">Retour</string>
+    <string name="journey_not_found">Ce trajet n’est plus disponible.</string>
 </resources>

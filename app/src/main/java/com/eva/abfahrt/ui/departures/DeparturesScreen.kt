@@ -50,6 +50,12 @@ import java.time.format.DateTimeFormatter
  */
 @Composable
 fun DeparturesScreen(
+    /**
+     * Abfahrt angetippt. Meldet die Haltestellen-id mit, denn das Detail lädt
+     * die Fahrt über die Tafel dieser Haltestelle neu. Der Screen kennt keine
+     * Navigation – was daraufhin passiert, entscheidet AppNavigation.
+     */
+    onDepartureClick: (stationId: String, departure: Departure) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: DeparturesViewModel = koinViewModel(),
 ) {
@@ -118,6 +124,13 @@ fun DeparturesScreen(
             onRetry = viewModel::onRetry,
             isRefreshing = uiState.isRefreshing,
             onRefresh = viewModel::onRefresh,
+            onDepartureClick = { departure ->
+                // Eine Tafel gibt es nur mit aufgelöster Haltestelle; ohne
+                // sie liesse sich die Fahrt nicht nachladen.
+                uiState.currentStation?.let { station ->
+                    onDepartureClick(station.id, departure)
+                }
+            },
         )
     }
 }
@@ -175,6 +188,7 @@ fun DeparturesContent(
     onRetry: () -> Unit,
     isRefreshing: Boolean,
     onRefresh: () -> Unit,
+    onDepartureClick: (Departure) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     when (content) {
@@ -228,7 +242,10 @@ fun DeparturesContent(
                         // key sorgt dafür, dass Compose Zeilen wiedererkennt,
                         // wenn oben eine Abfahrt wegfällt.
                         items(items = content.departures, key = { it.id }) { departure ->
-                            DepartureRow(departure = departure)
+                            DepartureRow(
+                                departure = departure,
+                                onClick = { onDepartureClick(departure) },
+                            )
                         }
                     }
                 }
@@ -289,11 +306,14 @@ private fun DeparturesError(
 @Composable
 fun DepartureRow(
     departure: Departure,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     // modifier an die Karte, das Padding an die Row darin: Sonst läge der
     // Abstand ausserhalb der Karte, und der Inhalt klebte am Kartenrand.
-    Card(modifier = modifier.fillMaxWidth()) {
+    // Card mit onClick statt Modifier.clickable: Dann stimmen Ripple, Form
+    // und die Rolle "Button" für TalkBack von selbst.
+    Card(onClick = onClick, modifier = modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -340,7 +360,7 @@ fun DepartureRow(
 
 /** Zug am Gleis, Bus und Tram an der Kante, Schiff am Steg. */
 @StringRes
-private fun platformLabelRes(mode: TransportMode): Int = when (mode) {
+internal fun platformLabelRes(mode: TransportMode): Int = when (mode) {
     TransportMode.Train -> R.string.platform_train
     TransportMode.Bus, TransportMode.Tram -> R.string.platform_bus_tram
     TransportMode.Ship -> R.string.platform_ship
@@ -354,7 +374,7 @@ private fun platformLabelRes(mode: TransportMode): Int = when (mode) {
  * Bewusst fest auf HH:mm und nicht ofLocalizedTime: Schweizer Fahrpläne sind
  * in allen drei Sprachregionen 24-Stunden-Zeiten.
  */
-private val timeFormatter: DateTimeFormatter =
+internal val timeFormatter: DateTimeFormatter =
     DateTimeFormatter.ofPattern("HH:mm").withZone(ZoneId.systemDefault())
 
 // --- Previews -----------------------------------------------------------
@@ -396,6 +416,7 @@ private fun DeparturesContentSuccessPreview() {
             onRetry = {},
             isRefreshing = false,
             onRefresh = {},
+            onDepartureClick = {},
         )
     }
 }
@@ -410,6 +431,7 @@ private fun DeparturesContentRefreshingPreview() {
             onRetry = {},
             isRefreshing = true,
             onRefresh = {},
+            onDepartureClick = {},
         )
     }
 }
@@ -427,6 +449,7 @@ private fun DeparturesContentOfflinePreview() {
             onRetry = {},
             isRefreshing = false,
             onRefresh = {},
+            onDepartureClick = {},
         )
     }
 }
@@ -444,6 +467,7 @@ private fun DeparturesContentOfflineEmptyPreview() {
             onRetry = {},
             isRefreshing = false,
             onRefresh = {},
+            onDepartureClick = {},
         )
     }
 }
@@ -457,6 +481,7 @@ private fun DeparturesContentNetworkErrorPreview() {
             onRetry = {},
             isRefreshing = false,
             onRefresh = {},
+            onDepartureClick = {},
         )
     }
 }
@@ -470,6 +495,7 @@ private fun DeparturesContentNotFoundPreview() {
             onRetry = {},
             isRefreshing = false,
             onRefresh = {},
+            onDepartureClick = {},
         )
     }
 }

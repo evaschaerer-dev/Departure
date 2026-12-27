@@ -31,4 +31,6 @@
     <string name="platform_train">Platform %1$s</string>
     <string name="platform_bus_tram">Stand %1$s</string>
     <string name="platform_ship">Pier %1$s</string>
+    <string name="navigate_back">Back</string>
+    <string name="journey_not_found">This trip is no longer available.</string>
 </resources>

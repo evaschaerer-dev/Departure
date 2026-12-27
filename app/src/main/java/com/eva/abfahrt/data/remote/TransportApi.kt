@@ -22,6 +22,21 @@ interface TransportApi {
     ): StationboardResponseDto
 
     /**
+     * Tafel ab einem bestimmten Zeitpunkt, über die id statt den Namen. So
+     * findet das Fahrtdetail eine Fahrt auch dann noch, wenn sie schon
+     * abgefahren ist.
+     *
+     * Geprüft gegen die echte API: [datetime] im Format `yyyy-MM-dd HH:mm`,
+     * Schweizer Ortszeit, die Minute selbst ist eingeschlossen.
+     */
+    @GET("v1/stationboard")
+    suspend fun getStationboardAt(
+        @Query("id") stationId: String,
+        @Query("datetime") datetime: String,
+        @Query("limit") limit: Int = DEFAULT_LIMIT,
+    ): StationboardResponseDto
+
+    /**
      * Orte in der Naehe von Koordinaten. `x` ist der Breitengrad (latitude),
      * `y` der Laengengrad (longitude) - die Reihenfolge ist also umgekehrt zu
      * dem, was man von "x = horizontal" erwarten wuerde.

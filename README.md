@@ -10,7 +10,7 @@ Android-App in Kotlin und Jetpack Compose. Portfolio-Projekt – entsteht
 > **Status (Dezember 2026):** Die erste vertikale Scheibe läuft – von der
 > Eingabe mit Vorschlägen über die API bis zur Abfahrtstafel, dazu lokal
 > gespeicherte Favoriten und eine Offline-Anzeige der zuletzt geladenen
-> Tafel. Navigation zwischen mehreren Screens folgt.
+> Tafel. Ein Tipp auf eine Abfahrt öffnet das Fahrtdetail mit allen Halten.
 
 ## Funktionen
 
@@ -26,6 +26,8 @@ Android-App in Kotlin und Jetpack Compose. Portfolio-Projekt – entsteht
 - [x] Offline-Anzeige der zuletzt geladenen Daten
 - [x] Pull-to-Refresh
 - [x] Automatische Aktualisierung der Tafel (alle 60 s, solange sichtbar)
+- [x] Fahrtdetail: alle Halte einer Fahrt an einer Linie in der Farbe des
+      Verkehrsmittels
 
 ## Tech-Stack
 
@@ -33,13 +35,13 @@ Android-App in Kotlin und Jetpack Compose. Portfolio-Projekt – entsteht
 |-----------------|----------------------------------------|
 | Sprache         | Kotlin                                 |
 | UI              | Jetpack Compose, Material 3            |
+| Navigation      | Navigation 3                           |
 | Nebenläufigkeit | Coroutines, Flow                       |
 | Netzwerk        | Retrofit, kotlinx.serialization, OkHttp|
 | Standort        | Fused Location Provider (Play Services)|
 | Lokale Daten    | Room 3 (KSP)                           |
 | DI              | Koin                                   |
 | Tests           | JUnit, MockK, Turbine, Compose UI Test |
-| Geplant         | Navigation Compose                     |
 
 ## Architektur
 
@@ -53,7 +55,9 @@ com.eva.abfahrt
 │   ├── local      Room-Datenbank für Favoriten und Offline-Cache
 │   └── location   Standortzugriff über Play Services
 ├── domain         Modelle, Repository- und LocationProvider-Interfaces
-├── ui/departures  Screen, Composables, ViewModel, UiState
+├── ui/departures  Abfahrtstafel: Screen, Composables, ViewModel, UiState
+├── ui/journey     Fahrtdetail: Screen, ViewModel, UiState
+├── ui/navigation  Navigation 3: Schlüssel der Screens und NavDisplay
 └── di             Koin-Module
 ```
 
@@ -93,6 +97,15 @@ keine Anfrage raus. Kommt die App nach längerer Pause zurück, lädt sie sofort
 neu statt erst nach einer Minute. Die Wartezeit misst eine injizierte
 `TimeSource`, im Test die virtuelle Zeit von `kotlinx-coroutines-test`.
 
+Die Navigation läuft über Navigation 3. Der Back-Stack ist eine einfache
+Liste von Schlüsseln: Ein Tipp auf eine Abfahrt hängt einen `JourneyKey` an,
+Zurück entfernt ihn wieder. Jeder Eintrag bekommt sein eigenes ViewModel,
+das beim Zurückgehen weggeräumt wird – die nächste Fahrt startet frisch.
+
+Einen Endpunkt für eine einzelne Fahrt hat die API nicht. Das Fahrtdetail
+fragt deshalb die Tafel der Haltestelle zur geplanten Abfahrtszeit ab und
+sucht dort die gewählte Fahrt; ihre Halte liefert die Tafel gleich mit.
+
 Repositories und der Standortzugriff sind als Interface in `domain` definiert
 und lassen sich in Tests durch Fakes ersetzen. Fehler werden als Werte
 durchgereicht, nicht als Exceptions bis in die UI.
@@ -104,6 +117,7 @@ ohne API-Key nutzbar. Verwendete Endpunkte:
 
 ```
 GET https://transport.opendata.ch/v1/stationboard?station=Bern&limit=20
+GET https://transport.opendata.ch/v1/stationboard?id=8507000&datetime=2026-12-26 21:31
 GET https://transport.opendata.ch/v1/locations?x=46.9480&y=7.4474
 GET https://transport.opendata.ch/v1/locations?query=Bern&type=station
 ```
@@ -122,6 +136,9 @@ erwarten würde:
   dagegen nicht.
 - `/stationboard` löst die Eingabe auf und liefert id und kanonischen Namen
   zurück: `station=zurich` ergibt „Zürich HB“.
+- `datetime` ist Schweizer Ortszeit und liefert auch schon abgefahrene
+  Verbindungen. Jede Fahrt bringt in `passList` ihre Halte mit; ein Gleis
+  steht meist nur beim ersten.
 
 ## Entwicklung
 

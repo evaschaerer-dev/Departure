@@ -65,6 +65,11 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.androidx.navigation3.runtime)
+    implementation(libs.androidx.navigation3.ui)
+    // Gibt jedem Eintrag im Backstack einen eigenen ViewModelStore: Jede
+    // geöffnete Fahrt bekommt ihr eigenes JourneyViewModel.
+    implementation(libs.androidx.lifecycle.viewmodel.navigation3)
     implementation(libs.retrofit)
     implementation(libs.retrofit.converter.kotlinx.serialization)
     implementation(libs.kotlinx.serialization.json)

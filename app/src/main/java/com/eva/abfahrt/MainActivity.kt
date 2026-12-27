@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.ui.Modifier
-import com.eva.abfahrt.ui.departures.DeparturesScreen
+import com.eva.abfahrt.ui.navigation.AppNavigation
 import com.eva.abfahrt.ui.theme.AbfahrtTheme
 
 class MainActivity : ComponentActivity() {
@@ -18,7 +18,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             AbfahrtTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    DeparturesScreen(
+                    AppNavigation(
                         modifier = Modifier.padding(innerPadding),
                     )
                 }
