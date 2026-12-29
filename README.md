@@ -11,6 +11,12 @@ Android-App in Kotlin und Jetpack Compose. Portfolio-Projekt – entsteht
 > (Abfahrtstafel, Haltestellensuche, Fahrtdetail) mit Navigation 3, lokal
 > gespeicherte Favoriten und eine Offline-Anzeige der zuletzt geladenen Tafel.
 
+## Screenshots
+
+| Abfahrtstafel | Haltestellensuche | Fahrtdetail | Fahrtdetail (dunkel) |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/tafel.png" width="200" alt="Abfahrtstafel Luzern mit Favoriten und Abfahrten als Karten"> | <img src="docs/screenshots/suche.png" width="200" alt="Suchscreen mit Vorschlägen zur Eingabe Luzer"> | <img src="docs/screenshots/fahrt.png" width="200" alt="Fahrtdetail IR 75 von Luzern nach Zürich HB mit allen Halten"> | <img src="docs/screenshots/fahrt-dunkel.png" width="200" alt="Dasselbe Fahrtdetail im Dark Mode"> |
+
 ## Funktionen
 
 - [x] Abfahrtstafel einer Haltestelle (Linie, Ziel, Zeit, Verspätung, Gleis)
