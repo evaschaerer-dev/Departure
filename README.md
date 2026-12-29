@@ -47,7 +47,7 @@ Android-App in Kotlin und Jetpack Compose. Portfolio-Projekt – entsteht
 MVVM mit unidirektionalem Datenfluss in einem einzigen `app`-Modul.
 
 ```
-com.eva.abfahrt
+com.eva.departure
 ├── data
 │   ├── remote     Retrofit-API, DTOs, Mapper auf Domain-Modelle
 │   ├── repo       Repository-Implementierungen
@@ -160,7 +160,7 @@ Das passende JDK (Toolchain 25) lädt Gradle bei Bedarf selbst herunter.
 Einzelnen Test ausführen:
 
 ```bash
-./gradlew :app:testDebugUnitTest --tests "com.eva.abfahrt.ui.departures.DeparturesViewModelTest"
+./gradlew :app:testDebugUnitTest --tests "com.eva.departure.ui.departures.DeparturesViewModelTest"
 ```
 
 Instrumentierte Tests brauchen ein angeschlossenes Gerät oder einen Emulator:

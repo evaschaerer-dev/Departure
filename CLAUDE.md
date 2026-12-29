@@ -8,9 +8,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 Portfolio-Projekt: Kotlin + Jetpack Compose, Daten von transport.opendata.ch/v1
 (/locations, /stationboard).
 
-Die App heisst **Departure** (`app_name`, in allen Sprachen gleich). Repo,
-Package `com.eva.abfahrt` und Klassen wie `AbfahrtApplication` oder
-`AbfahrtTheme` tragen weiter den alten Namen.
+Die App heisst **Departure** (`app_name`, in allen Sprachen gleich). Package und
+Klassen heissen ebenso (`com.eva.departure`, auch `applicationId` und `namespace`,
+`DepartureApplication`, `DepartureTheme`). Die `applicationId` ist nach der
+ersten Veröffentlichung im Play Store nicht mehr änderbar.
+Der Room-Schemaordner heisst nach der Datenbankklasse
+(`app/schemas/com.eva.departure.data.local.AppDatabase`) – bei einer
+Umbenennung mitziehen, sonst fehlen die alten Schemas für die AutoMigrations.
 
 ## Stand (Dezember 2026)
 Alle geplanten Funktionen laufen: Haltestelle im eigenen Suchscreen suchen
@@ -203,7 +207,7 @@ Tests: JUnit, Turbine, MockK
 
 ## Architektur
 - MVVM mit unidirektionalem Datenfluss, ein `app`-Modul
-- Packages unter `com.eva.abfahrt`: data (remote, repo, location), domain, ui, di
+- Packages unter `com.eva.departure`: data (remote, repo, location), domain, ui, di
 - Repository als Interface in `domain`, Impl in `data`, in Tests gefaket.
   Gilt auch für Plattformzugriffe wie `LocationProvider`.
 - **ViewModel: `StateFlow<UiState>`, wobei `UiState` eine `data class` ist
@@ -288,7 +292,7 @@ festgehalten.
 ## Befehle
 - Build: `./gradlew assembleDebug`
 - Unit-Tests: `./gradlew test` (bzw. `./gradlew :app:testDebugUnitTest`)
-- Einzelner Test: `./gradlew :app:testDebugUnitTest --tests "com.eva.abfahrt.ExampleUnitTest"`
-  (Methode: `--tests "com.eva.abfahrt.ExampleUnitTest.addition_isCorrect"`)
+- Einzelner Test: `./gradlew :app:testDebugUnitTest --tests "com.eva.departure.ExampleUnitTest"`
+  (Methode: `--tests "com.eva.departure.ExampleUnitTest.addition_isCorrect"`)
 - Instrumentierte Tests (Gerät/Emulator nötig): `./gradlew :app:connectedDebugAndroidTest`
 - Lint: `./gradlew lint` – Report unter `app/build/reports/lint-results-debug.html`

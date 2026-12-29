@@ -14,13 +14,13 @@ room3 {
 }
 
 android {
-    namespace = "com.eva.abfahrt"
+    namespace = "com.eva.departure"
     compileSdk {
         version = release(37)
     }
 
     defaultConfig {
-        applicationId = "com.eva.abfahrt"
+        applicationId = "com.eva.departure"
         minSdk = 28
         targetSdk = 37
         versionCode = 1

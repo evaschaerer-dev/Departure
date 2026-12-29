@@ -5,6 +5,6 @@
          das SVG, muss er mitwandern.
 
          Sonst keine Farben hier: Die App-Farben kommen aus dem Compose-Theme
-         (AbfahrtTheme), nicht aus XML. -->
+         (DepartureTheme), nicht aus XML. -->
     <color name="ic_launcher_background">#050A24</color>
 </resources>
