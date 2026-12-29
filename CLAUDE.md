@@ -13,31 +13,157 @@ Package `com.eva.abfahrt` und Klassen wie `AbfahrtApplication` oder
 `AbfahrtTheme` tragen weiter den alten Namen.
 
 ## Stand (Dezember 2026)
-Vertikale Scheibe läuft: Haltestelle eingeben oder orten → Abfahrtstafel.
-Beide API-Endpunkte sind angebunden, 19 Unit-Tests grün, UI dreisprachig.
+Alle geplanten Funktionen laufen: Haltestelle im eigenen Suchscreen suchen
+(mit Vorschlägen) oder orten → Abfahrtstafel → Fahrtdetail. Beide
+API-Endpunkte sind angebunden, 80 Unit-Tests grün, 14 instrumentierte Tests
+(davon 6 Compose-UI-Tests in `DeparturesContentTest`) zuletzt vor
+Fahrtdetail-UI und Suchscreen grün gelaufen. UI viersprachig. Favoriten laufen (Herz neben der
+Haltestelle, Chips darunter). Offline-Anzeige läuft („Offline – Stand HH:mm“
+über der Tafel). Pull-to-Refresh läuft (`PullToRefreshBox` um die Tafel), ebenso die
+automatische Aktualisierung alle 60 s. Jede Abfahrt steht auf einer `Card`,
+mit Abfahrtsstelle als „Gleis 7“, „Kante F“ oder „Steg 3“. Navigation 3 ist
+eingebaut: Antippen einer Karte öffnet das Fahrtdetail mit allen Halten an
+einer senkrechten Linie (volle Punkte für Start/Ziel, Ringe dazwischen) und
+einem Kopf mit farbigem Linien-Badge. Farbe je Verkehrsmittel.
 
 - `domain/`: `Departure`, `DataError`, `DepartureResult`, `DepartureRepository`,
-  `NearbyStation`, `StationResult`, `StationRepository`, `LocationProvider`
-- `data/remote/`: `TransportApi` (`getStationboard`, `getLocations`),
-  DTOs und Mapper für beide Endpunkte
+  `Station`, `NearbyStation`, `StationResult`, `StationSuggestion`,
+  `SuggestionsResult`, `StationRepository`, `FavoritesRepository`,
+  `LocationProvider`, `TransportMode` (Train/Bus/Tram/Ship), `Journey`,
+  `JourneyStop`, `JourneyResult`, `JourneyRepository`
+- `data/remote/`: `TransportApi` (`getStationboard`, `getLocations`,
+  `searchLocations`, `getStationboardAt`), DTOs und Mapper für beide
+  Endpunkte, `JourneyMapper` (aus `passList`)
 - `data/repo/`: `DepartureRepositoryImpl`, `StationRepositoryImpl`
-  (verwirft Treffer über 2 km, sonst meldet der Emulator Brest)
-- `ui/departures/`: `DeparturesViewModel`, `DeparturesScreen`,
-  `StationSearchField`, `DeparturesHeader`
-  (Hero-Bild `res/drawable-nodpi/hero_train.jpg`)
+  (verwirft Treffer über 2 km, sonst meldet der Emulator Brest;
+  `searchStations` fragt bei leerer Eingabe gar nicht erst an),
+  `FavoritesRepositoryImpl`, `JourneyRepositoryImpl` (kein Offline-Cache)
+- `data/local/`: Room 3 – `AppDatabase` (Version 3), `FavoriteEntity`,
+  `FavoriteDao`, `CachedBoardEntity`, `CachedDepartureEntity`, `BoardCacheDao`
 - `data/location/`: `FusedLocationProvider` (Play Services, Interface in domain)
-- `di/`: NetworkModule, RepositoryModule, LocationModule, ViewModelModule
+- `ui/departures/`: `DeparturesViewModel`, `DeparturesScreen`,
+  `StationSearchField.kt` (`StationSearchBar` öffnet die Suche,
+  `UseLocationButton`), `Favorites.kt` (`CurrentStationRow`, `FavoritesRow`), `DeparturesHeader` (Hero-Bild `res/drawable-nodpi/hero_train.jpg`)
+- `ui/navigation/`: `NavKeys.kt` (`DeparturesKey`, `SearchKey`, `JourneyKey`),
+  `AppNavigation` (`NavDisplay`, von `MainActivity` gehostet)
+- `ui/journey/`: `JourneyUiState` (Sealed Interface aussen, reine Anzeige),
+  `JourneyViewModel`, `JourneyScreen`/`JourneyContent`
+- `ui/search/`: `StationSelection` (Ergebnis-Speicher), `SearchUiState`,
+  `SearchViewModel`, `SearchScreen`/`SearchContent`
+- `di/`: NetworkModule, DatabaseModule, RepositoryModule, LocationModule,
+  ViewModelModule
+
+Vorschläge im `SearchViewModel`: eigener `searchQuery`-Flow, in den nur
+`onQueryChange` schreibt. Kette: `debounce` (300 ms, unter 2 Zeichen 0 ms) →
+`trim` → `distinctUntilChanged` → `mapLatest`. Die 0 ms lassen die Liste
+beim Leeren des Felds sofort verschwinden. `onSubmit()` gibt `Boolean`
+zurück (leer → `false`, Screen bleibt offen). Ein ViewModel kennt nie ein
+anderes – Konstanten wie `MIN_QUERY_LENGTH` hat jedes selbst. Die Suche
+beginnt immer leer (eigener ViewModelStore pro Backstack-Eintrag); der
+`FocusRequester` hängt am Textfeld, an einem nicht fokussierbaren Element
+würde `requestFocus()` werfen.
+
+Favoriten werden über die **id** gespeichert, nicht über den eingetippten
+Namen. `DepartureResult.Success.station` liefert die von der API aufgelöste
+Haltestelle (id + kanonischer Name). Reihenfolge = Zeitpunkt des Hinzufügens;
+`insert` mit `IGNORE`, damit erneutes Hinzufügen die Position nicht ändert.
+
+Offline-Cache: `DepartureRepositoryImpl` speichert jede erfolgreich geladene
+Tafel. Bei `Network`/`Unknown` antwortet der Cache, **nicht** bei `NotFound`
+(dann hat die API geantwortet). Abfahrten, deren `actualDeparture` vorbei ist,
+werden herausgefiltert. `DepartureResult.Success.cachedAt` ist `null` für
+Live-Daten, sonst der Abrufzeitpunkt. Suche im Cache über id oder Name
+(`COLLATE NOCASE`) – „zurich“ findet offline nichts, das löst nur die API auf.
+Tafeln älter als 1 Tag werden beim Schreiben weggeräumt.
+
+Pull-to-Refresh: `isRefreshing` im UiState, getrennt von `Content.Loading` –
+die alte Tafel bleibt stehen. `load(station, isRefresh)` setzt `isRefreshing`
+im Ergebnis zurück, **ohne `finally`**: Ein `finally` im abgebrochenen Job
+liefe nach dem Start des neuen und schaltete dessen Indikator aus. Auch die
+leere Tafel ist eine `LazyColumn` (ein `item` mit `fillParentMaxSize`), sonst
+kommt die Ziehgeste nicht an. In Compose-Tests über `onRoot()` wischen –
+`swipeDown()` auf einer Textzeile bleibt unter der Schwelle von 80 dp.
+
+Automatische Aktualisierung: `LifecycleStartEffect` im Screen ruft
+`startAutoRefresh()`/`stopAutoRefresh()` – nur solange sichtbar. Schleife in
+`autoRefreshJob`: auf laufenden `loadJob` warten (`join`), dann Restzeit bis
+60 s nach `lastLoaded` (`ComparableTimeMark` aus injizierter `TimeSource`,
+im Test `testScheduler.timeSource`), dann `load(…, LoadMode.Silent)`.
+`lastLoaded` wird auch nach Fehlern gesetzt, sonst fragt die Schleife ohne
+Pause an. `load()` hat `LoadMode { Initial, PullToRefresh, Silent }`.
+ViewModel wird in Koin mit `viewModel { }` gebaut, nicht `viewModelOf`, damit
+der Default von `timeSource` gilt. In Tests mit laufender Schleife nie
+`advanceUntilIdle()` – es wird nie idle, der Test hängt.
+
+Navigation 3: Back-Stack ist eine Liste von `@Serializable`-`NavKey`s
+(`rememberNavBackStack(DeparturesKey)`), Navigieren = `add`, Zurück =
+`removeLastOrNull()`. `entryDecorators` mit
+`rememberSaveableStateHolderNavEntryDecorator()` und
+`rememberViewModelStoreNavEntryDecorator()` (aus
+`lifecycle-viewmodel-navigation3`) – ohne den zweiten lebt das
+`JourneyViewModel` so lange wie die Activity und zeigt beim nächsten Öffnen
+die alte Fahrt. Der Key kommt per `koinViewModel(parameters = {
+parametersOf(key) })` ins ViewModel, im Modul `viewModel { params -> … }`.
+`JourneyKey` trägt die Abfahrtszeit als `Long` (Epoch-Sekunden), weil
+`Instant` nicht serialisierbar ist.
+
+Fahrtdetail: Es gibt keinen Endpunkt für eine einzelne Fahrt. Das
+Repository fragt `/v1/stationboard?id=…&datetime=yyyy-MM-dd HH:mm` zur
+geplanten Abfahrtszeit und sucht die Fahrt über `Departure.id`; fehlt sie →
+`NotFound` („Diese Fahrt ist nicht mehr verfügbar.“).
+
+Fahrtdetail-UI: `StopMarker` zeichnet pro Zeile ein Linienstück mit
+`drawBehind`; die Zeile hat `height(IntrinsicSize.Min)` und **kein
+vertikales Padding** (das sitzt an der Zeit-Spalte), sonst hätte die Linie
+zwischen den Halten Lücken. `itemsIndexed` liefert `isFirst`/`isLast`.
+Linienfarben (`TrainLine`, `BusLine`, `TramLine`, `ShipLine` in
+`ui/theme/Color.kt`) sind bewusst feste Werte, nicht `colorScheme` – Dynamic
+Color soll einen Zug nicht umfärben. Schrift im `LineBadge` per
+`luminance() > 0.4f` schwarz oder weiss (Bus-Gelb braucht schwarz).
+`timeFormatter` und `platformLabelRes` in `DeparturesScreen.kt` sind
+`internal`, weil der `JourneyScreen` sie mitbenutzt.
+
+Suchscreen: Navigation 3 hat kein „Ergebnis zurückgeben“. `StationSelection`
+(Koin-`single`, im `viewModelModule`) trägt den gewählten Namen von
+`SearchViewModel` zu `DeparturesViewModel`. Ein `Channel(CONFLATED)` statt
+`StateFlow`: Eine Wahl ist ein Ereignis – genau einmal zustellen, auch
+zweimal „Bern“ hintereinander. `DeparturesViewModel` sammelt in
+`observeStationSelection()` so lange es lebt, also auch unter dem Suchscreen.
+In Koin `stationSelection = get()` **ausdrücklich übergeben**: Der Default
+im Konstruktor (nur für Tests) wäre ein zweites Exemplar. Die Tafel zeigt
+statt des Eingabefelds `StationSearchBar` (ein Knopf im Look eines
+Suchfelds) und `UseLocationButton`.
 
 API-Eigenheiten (geprüft, nicht vermutet):
 - Unbekannte Haltestelle → HTTP 200 mit `station: null`, **kein 404**
 - `/v1/locations` liefert auch Adressen (`id: null`) und ist nicht nach
   Distanz sortiert – beides filtert `NearbyStationMapper`
 - In `/v1/locations` ist `x` die Breite und `y` die Länge, nicht umgekehrt
+- Textsuche (`?query=…&type=station`): nach Relevanz sortiert, `distance`
+  ist `null`, Adressen trotz `type=station` möglich. Leere Eingabe → HTTP 200
+  mit leerer Liste. `zurich` findet „Zürich HB“, `Zuer` nichts.
+- `/v1/stationboard` löst die Eingabe auf: `station=bern` →
+  `{id: "8507000", name: "Bern"}`, `station=zurich` → „Zürich HB“.
+- `category` im Stationboard: `B` Bus, `T` Tram, `BAT` Schiff, `FUN`
+  Standseilbahn, `SL` Sesselbahn, Züge `S`/`IC`/`IR`/`RE`/`R`/`EC`/`ICE`.
+  **Auch Busse und Trams haben `platform`** („A“, „F“, „K1“), Schiffe teils
+  („3“). `transportModeOf()` bildet unbekannte Kategorien auf `Train` ab.
+- Das Stationboard enthält pro Fahrt eine `passList`: erster Eintrag die
+  Abfahrtshaltestelle (nur `departure`), letzter das Ziel (nur `arrival`).
+  `platform` ist ausser beim ersten Halt meist `null`.
+- `datetime` ist Schweizer Ortszeit, schliesst die angegebene Minute ein und
+  liefert auch schon abgefahrene Fahrten.
 
 Offen:
-- Room, Navigation Compose
-- Eigener Suchscreen über `/v1/locations` mit `debounce`/`flatMapLatest`
-- Ungenutzte Template-Farben (`purple_*`, `teal_*`) aus `colors.xml` räumen
+- Instrumentierte Tests seit Fahrtdetail-UI und Suchscreen nicht mehr
+  gelaufen (kompilieren aber)
+- Compose-UI-Tests für `JourneyContent` und `SearchContent`, analog zu
+  `DeparturesContentTest`
+- Auf dem Gerät prüfen: Fahrtdetail im Dark Mode, Suche (Vorschlag wählen,
+  Lupe, Zurück), Zurück-Geste
+- Release-Build mit R8: Backstack nach Prozess-Tod („Aktivitäten nicht
+  speichern“) wiederhergestellt?
+- Übersetzungen von Gleis/Kante/Steg (fr/it/en) gegenlesen lassen
 
 ## Sprachen
 Deutsch (`values/`, Schweizer Orthografie ohne ß), Französisch (`values-fr/`),
@@ -71,7 +197,7 @@ Das Motiv liegt auf 72 dp der 108-dp-Fläche; Launcher-Masken schneiden
 alles ausserhalb von 72 dp weg.
 
 ## Stack (Ziel)
-Kotlin (kein Java), Compose Material 3, Navigation Compose, Koin,
+Kotlin (kein Java), Compose Material 3, Navigation 3 (statt Navigation Compose), Koin,
 Retrofit + kotlinx.serialization, Room, Coroutines/Flow,
 Tests: JUnit, Turbine, MockK
 
@@ -113,6 +239,23 @@ compileSdk/targetSdk 37, minSdk 28. Konfigurationsspezifisches, das von
   kotlin-stdlib 2.4.x mit, dessen Metadaten ein älterer Compiler nicht lesen
   kann (dann scheitern schon `apply` und `::class.java`).
 - `buildConfig = true` ist aktiv, `BuildConfig.DEBUG` steuert das OkHttp-Logging.
+- **Room 3** (`androidx.room3`, nicht `androidx.room`) über KSP. Imports
+  aus `androidx.room3.*`; DAO-Funktionen müssen `suspend` sein oder `Flow`
+  liefern; der Builder braucht `.setDriver(AndroidSQLiteDriver())`.
+  Das Schema landet in `app/schemas/` und gehört ins Repo. Bei jeder
+  Schemaänderung `version` erhöhen und eine Migration schreiben
+  (1→2 und 2→3 sind `AutoMigration`s: neue Tabellen bzw. eine neue Spalte
+  mit `defaultValue`). Enums speichert Room als Text.
+- **`kotlinx-coroutines-android` explizit deklariert**: Sonst kommt über
+  Transitive nur 1.9.0, und `coroutines-test` 1.11 wirft in instrumentierten
+  Tests `NoSuchMethodError: runBlockingK`. Beide teilen sich `coroutines`
+  im Catalog.
+- **Espresso mindestens 3.6**: 3.5.1 aus der Projektvorlage greift per
+  Reflection auf `InputManager.getInstance` zu, das es ab API 35 nicht mehr
+  gibt – dann scheitern alle Compose-UI-Tests in `onIdle`.
+- Instrumentierte Tests mit
+  `-Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true` laufen
+  lassen, sonst deinstalliert Gradle die App samt Favoriten.
 
 ## Regeln
 - `collectAsStateWithLifecycle`, nie `collectAsState`
