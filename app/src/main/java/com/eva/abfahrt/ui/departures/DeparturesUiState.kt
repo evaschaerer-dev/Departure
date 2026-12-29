@@ -3,22 +3,22 @@ package com.eva.abfahrt.ui.departures
 import com.eva.abfahrt.domain.DataError
 import com.eva.abfahrt.domain.Departure
 import com.eva.abfahrt.domain.Station
-import com.eva.abfahrt.domain.StationSuggestion
 import java.time.Instant
 
 /**
  * Gesamter Zustand des Abfahrts-Screens – eine einzige Quelle der Wahrheit.
  *
  * Bewusst eine data class mit einem verschachtelten Sealed Interface statt
- * eines Sealed Interface für den ganzen Screen: Der eingetippte Text muss
- * sichtbar bleiben, während darunter geladen wird oder ein Fehler steht.
- * Wären Loading/Success/Error der äusserste Typ, müsste jeder davon `query`
- * mitschleppen.
+ * eines Sealed Interface für den ganzen Screen: Suchleiste, Favoriten und
+ * Ortung müssen sichtbar bleiben, während darunter geladen wird oder ein
+ * Fehler steht. Wären Loading/Success/Error der äusserste Typ, müsste jeder
+ * davon `station`, `favorites` & Co. mitschleppen.
  */
 data class DeparturesUiState(
-    /** Was gerade im Textfeld steht; ändert sich bei jedem Tastendruck. */
-    val query: String = DEFAULT_STATION,
-    /** Haltestelle, deren Tafel angezeigt wird; ändert sich erst beim Absenden. */
+    /**
+     * Haltestelle, deren Tafel angezeigt wird – so, wie gewählt, bis die API
+     * sie aufgelöst hat ("bern" → "Bern"). Steht in der Suchleiste.
+     */
     val station: String = DEFAULT_STATION,
     /** True, solange der Standort ermittelt wird. */
     val isLocating: Boolean = false,
@@ -30,7 +30,6 @@ data class DeparturesUiState(
      * Die alte Tafel bleibt stehen, nur der Indikator dreht sich.
      */
     val isRefreshing: Boolean = false,
-    val suggestions: List<StationSuggestion> = emptyList(),
     val favorites: List<Station> = emptyList(),
     /** Von der API aufgelöste Haltestelle der angezeigten Tafel; null solange nichts geladen ist. */
     val currentStation: Station? = null,

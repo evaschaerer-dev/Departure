@@ -8,7 +8,7 @@
 
     <string name="departures_title">Départs</string>
     <string name="station_label">Arrêt</string>
-    <string name="search">Rechercher</string>
+    <string name="open_search">Rechercher un arrêt</string>
     <string name="use_location">Arrêt à proximité</string>
     <string name="locating">Localisation en cours …</string>
 

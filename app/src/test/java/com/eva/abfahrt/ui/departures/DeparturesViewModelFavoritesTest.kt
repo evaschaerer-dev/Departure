@@ -5,6 +5,7 @@ import com.eva.abfahrt.domain.DepartureRepository
 import com.eva.abfahrt.domain.DepartureResult
 import com.eva.abfahrt.domain.FavoritesRepository
 import com.eva.abfahrt.domain.LocationProvider
+import com.eva.abfahrt.ui.search.StationSelection
 import com.eva.abfahrt.domain.Station
 import com.eva.abfahrt.domain.StationRepository
 import io.mockk.coEvery
@@ -57,11 +58,14 @@ class DeparturesViewModelFavoritesTest {
         Dispatchers.resetMain()
     }
 
+    private val stationSelection = StationSelection()
+
     private fun viewModel() = DeparturesViewModel(
         departureRepository = departureRepository,
         stationRepository = stationRepository,
         favoritesRepository = favoritesRepository,
         locationProvider = locationProvider,
+        stationSelection = stationSelection,
     )
 
     @Test
@@ -80,8 +84,8 @@ class DeparturesViewModelFavoritesTest {
         val viewModel = viewModel()
         advanceUntilIdle()
 
-        viewModel.onQueryChange("zurich")
-        viewModel.onSearch()
+        // Wie im Suchscreen eingetippt und mit der Lupe abgeschickt.
+        stationSelection.select("zurich")
         advanceUntilIdle()
 
         val state = viewModel.uiState.value
@@ -152,7 +156,7 @@ class DeparturesViewModelFavoritesTest {
         advanceUntilIdle()
 
         val state = viewModel.uiState.value
-        assertEquals("Zürich HB", state.query)
+        assertEquals("Zürich HB", state.station)
         assertEquals(zurich, state.currentStation)
     }
 }

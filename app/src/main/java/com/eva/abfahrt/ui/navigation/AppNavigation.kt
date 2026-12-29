@@ -9,6 +9,7 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.eva.abfahrt.ui.departures.DeparturesScreen
 import com.eva.abfahrt.ui.journey.JourneyScreen
+import com.eva.abfahrt.ui.search.SearchScreen
 import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -51,7 +52,15 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                             ),
                         )
                     },
+                    onSearchClick = { backStack.add(SearchKey) },
                 )
+            }
+
+            entry<SearchKey> {
+                // Zurück zur Tafel, ob mit oder ohne Wahl. Die gewählte
+                // Haltestelle ist zu diesem Zeitpunkt schon unterwegs
+                // (StationSelection), die Tafel lädt sie bereits.
+                SearchScreen(onDone = { backStack.removeLastOrNull() })
             }
 
             entry<JourneyKey> { key ->

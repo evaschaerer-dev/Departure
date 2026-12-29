@@ -10,23 +10,16 @@ import com.eva.abfahrt.domain.LocationResult
 import com.eva.abfahrt.domain.Station
 import com.eva.abfahrt.domain.StationRepository
 import com.eva.abfahrt.domain.StationResult
-import com.eva.abfahrt.domain.StationSuggestion
-import com.eva.abfahrt.domain.SuggestionsResult
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.FlowPreview
+import com.eva.abfahrt.ui.search.StationSelection
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.debounce
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.delay
 import kotlin.time.ComparableTimeMark
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
@@ -38,6 +31,12 @@ class DeparturesViewModel(
     private val favoritesRepository: FavoritesRepository,
     private val locationProvider: LocationProvider,
     /**
+     * Bringt die Haltestelle aus dem Suchscreen. In der App derselbe `single`
+     * wie im SearchViewModel (siehe viewModelModule); der Default dient nur
+     * den Tests, die nichts mit der Suche zu tun haben.
+     */
+    private val stationSelection: StationSelection = StationSelection(),
+    /**
      * Woher "wie lange ist das her" kommt. In der App die monotone Systemuhr,
      * im Test `testScheduler.timeSource` – dann läuft sie mit der virtuellen
      * Zeit von `delay` und `advanceTimeBy` mit.
@@ -48,7 +47,6 @@ class DeparturesViewModel(
     private val _uiState = MutableStateFlow(DeparturesUiState())
     val uiState: StateFlow<DeparturesUiState> = _uiState.asStateFlow()
 
-    private val searchQuery = MutableStateFlow("")
     private var loadJob: Job? = null
 
     private var autoRefreshJob: Job? = null
@@ -58,35 +56,12 @@ class DeparturesViewModel(
 
     init {
         load(DEFAULT_STATION)
-        observeSuggestions()
         observeFavorites()
+        observeStationSelection()
     }
 
-    fun onQueryChange(query: String) {
-        // update { } liest den aktuellen Wert und schreibt den neuen in einem
-        // Schritt. copy() übernimmt alle übrigen Felder unverändert.
-        _uiState.update { it.copy(query = query) }
-        searchQuery.value = query
-    }
-
-    fun onSuggestionClick(suggestion: StationSuggestion) {
-        clearSuggestions()
-        _uiState.update {
-            it.copy(query = suggestion.name, station = suggestion.name, locationProblem = null)
-        }
-        load(suggestion.name)
-    }
-
-    fun dismissSuggestions() = clearSuggestions()
-
-    /** Wie ein Vorschlag: Tafel der Favoriten-Haltestelle laden. */
-    fun onFavoriteClick(station: Station) {
-        clearSuggestions()
-        _uiState.update {
-            it.copy(query = station.name, station = station.name, locationProblem = null)
-        }
-        load(station.name)
-    }
+    /** Wie eine Wahl im Suchscreen: Tafel der Favoriten-Haltestelle laden. */
+    fun onFavoriteClick(station: Station) = selectStation(station.name)
 
     /**
      * Stern neben der Haltestelle. Die Favoritenliste im Zustand wird hier
@@ -104,15 +79,6 @@ class DeparturesViewModel(
                 favoritesRepository.add(station)
             }
         }
-    }
-
-    fun onSearch() {
-        clearSuggestions()
-        val station = _uiState.value.query.trim()
-        if (station.isEmpty()) return
-
-        _uiState.update { it.copy(station = station, locationProblem = null) }
-        load(station)
     }
 
     fun onRetry() {
@@ -181,7 +147,6 @@ class DeparturesViewModel(
      * `isLocating` an genau einer Stelle zurückgesetzt statt in jedem Zweig.
      */
     fun useCurrentLocation() {
-        clearSuggestions()
         viewModelScope.launch {
             _uiState.update { it.copy(isLocating = true, locationProblem = null) }
 
@@ -195,21 +160,21 @@ class DeparturesViewModel(
         }
     }
 
-    @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
-    private fun observeSuggestions() {
-        searchQuery
-            .debounce { query ->
-                // Kurze Eingaben brauchen keine Anfrage, also auch kein Warten.
-                // So bricht "" (aus clearSuggestions) eine laufende Suche sofort
-                // ab, statt erst nach 300 ms – sonst ginge die Liste nach dem
-                // Antippen eines Vorschlags kurz wieder auf.
-                if (query.trim().length < MIN_QUERY_LENGTH) 0L else SUGGESTION_DEBOUNCE_MS
-            }
-            .map { it.trim() }
-            .distinctUntilChanged()
-            .mapLatest { query -> loadSuggestions(query) }
-            .onEach { suggestions -> _uiState.update { it.copy(suggestions = suggestions) } }
+    /**
+     * Läuft, solange das ViewModel lebt – also auch, während der Suchscreen
+     * darüber liegt. Wer dort eine Haltestelle wählt, findet beim Zurückkommen
+     * die Tafel schon geladen oder ladend vor.
+     */
+    private fun observeStationSelection() {
+        stationSelection.selections
+            .onEach { stationName -> selectStation(stationName) }
             .launchIn(viewModelScope)
+    }
+
+    /** Favorit angetippt oder im Suchscreen gewählt: Tafel dieser Haltestelle laden. */
+    private fun selectStation(stationName: String) {
+        _uiState.update { it.copy(station = stationName, locationProblem = null) }
+        load(stationName)
     }
 
     /**
@@ -255,9 +220,9 @@ class DeparturesViewModel(
 
             is StationResult.Success -> {
                 val name = result.station.name
-                // query mitsetzen, damit das Textfeld die gefundene
-                // Haltestelle anzeigt statt der alten Eingabe.
-                _uiState.update { it.copy(query = name, station = name) }
+                // Schon vor dem Laden setzen: Die Suchleiste zeigt sofort die
+                // gefundene Haltestelle, nicht erst nach der Antwort.
+                _uiState.update { it.copy(station = name) }
                 load(name)
                 null
             }
@@ -326,20 +291,6 @@ class DeparturesViewModel(
         }
     }
 
-    private suspend fun loadSuggestions(query: String): List<StationSuggestion> {
-        if (query.length < MIN_QUERY_LENGTH) return emptyList()
-        return when (val result = stationRepository.searchStations(query)) {
-            is SuggestionsResult.Success -> result.suggestions
-            // Fehler hier still schlucken: Die Tafel meldet Netzprobleme ohnehin.
-            is SuggestionsResult.Failure -> emptyList()
-        }
-    }
-
-    private fun clearSuggestions() {
-        searchQuery.value = ""
-        _uiState.update { it.copy(suggestions = emptyList()) }
-    }
-
     /**
      * Wie [load] die Tafel anzeigt, während sie lädt. Ein enum statt zweier
      * Boolean: "Pull-to-Refresh und gleichzeitig still" kann es so gar nicht
@@ -357,9 +308,6 @@ class DeparturesViewModel(
     }
 
     private companion object {
-        const val SUGGESTION_DEBOUNCE_MS = 300L
-        const val MIN_QUERY_LENGTH = 2
-
         val AUTO_REFRESH_INTERVAL = 60.seconds
     }
 }

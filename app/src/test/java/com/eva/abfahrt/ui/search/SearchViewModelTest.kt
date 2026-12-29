@@ -1,49 +1,41 @@
-package com.eva.abfahrt.ui.departures
+package com.eva.abfahrt.ui.search
 
+import app.cash.turbine.test
 import com.eva.abfahrt.domain.DataError
-import com.eva.abfahrt.domain.DepartureRepository
-import com.eva.abfahrt.domain.DepartureResult
-import com.eva.abfahrt.domain.FavoritesRepository
-import com.eva.abfahrt.domain.Station
-import com.eva.abfahrt.domain.LocationProvider
 import com.eva.abfahrt.domain.StationRepository
 import com.eva.abfahrt.domain.StationSuggestion
 import com.eva.abfahrt.domain.SuggestionsResult
 import io.mockk.coEvery
 import io.mockk.coVerify
-import io.mockk.every
 import io.mockk.mockk
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
-import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
 /**
- * Vorschläge während der Eingabe: debounce, Abbruch veralteter Anfragen und
- * Schliessen der Liste.
+ * Übernommen aus DeparturesViewModelSuggestionsTest, angepasst an den
+ * eigenen Screen: Statt eine Tafel zu laden, landet die Wahl in
+ * [StationSelection].
  *
- * Die Zeit ist virtuell: `advanceTimeBy(300)` dauert keine 300 ms, sondern
- * spult die Uhr des Test-Dispatchers vor. Damit lässt sich exakt prüfen, was
- * vor und nach Ablauf des debounce passiert.
+ * Die Zeit ist virtuell: `advanceTimeBy(300)` spult die Uhr des
+ * Test-Dispatchers vor, statt 300 ms zu warten.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
-class DeparturesViewModelSuggestionsTest {
+class SearchViewModelTest {
 
-    private val departureRepository: DepartureRepository = mockk()
     private val stationRepository: StationRepository = mockk()
-    private val favoritesRepository: FavoritesRepository = mockk()
-    private val locationProvider: LocationProvider = mockk()
+    private val stationSelection = StationSelection()
 
     private val bern = StationSuggestion(id = "8507000", name = "Bern")
     private val bernBahnhof = StationSuggestion(id = "8576646", name = "Bern, Bahnhof")
@@ -51,9 +43,6 @@ class DeparturesViewModelSuggestionsTest {
     @Before
     fun setUp() {
         Dispatchers.setMain(StandardTestDispatcher())
-        every { favoritesRepository.observeFavorites() } returns MutableStateFlow(emptyList<Station>())
-        coEvery { departureRepository.getDepartures(any()) } returns
-            DepartureResult.Success(TEST_STATION, emptyList())
         coEvery { stationRepository.searchStations(any()) } returns
             SuggestionsResult.Success(listOf(bern, bernBahnhof))
     }
@@ -63,12 +52,25 @@ class DeparturesViewModelSuggestionsTest {
         Dispatchers.resetMain()
     }
 
-    private fun viewModel() = DeparturesViewModel(
-        departureRepository = departureRepository,
+    private fun viewModel() = SearchViewModel(
         stationRepository = stationRepository,
-        favoritesRepository = favoritesRepository,
-        locationProvider = locationProvider,
+        stationSelection = stationSelection,
     )
+
+    @Test
+    fun startsWithAnEmptyField() {
+        // Läuft schon jetzt: Der Anfangszustand steht in SearchUiState.
+        assertEquals(SearchUiState(), viewModel().uiState.value)
+    }
+
+    @Test
+    fun typingShowsTheQuery() = runTest {
+        val viewModel = viewModel()
+
+        viewModel.onQueryChange("Ber")
+
+        assertEquals("Ber", viewModel.uiState.value.query)
+    }
 
     @Test
     fun showsSuggestionsOnlyAfterDebounce() = runTest {
@@ -139,52 +141,35 @@ class DeparturesViewModelSuggestionsTest {
     }
 
     @Test
-    fun clickingASuggestionLoadsItAndClosesTheList() = runTest {
-        coEvery { departureRepository.getDepartures("Bern, Bahnhof") } returns
-            DepartureResult.Success(Station(bernBahnhof.id, bernBahnhof.name), emptyList())
+    fun clickingASuggestionSelectsItsName() = runTest {
         val viewModel = viewModel()
-        viewModel.onQueryChange("Bern")
-        advanceUntilIdle()
 
-        viewModel.onSuggestionClick(bernBahnhof)
-        advanceUntilIdle()
-
-        val state = viewModel.uiState.value
-        assertEquals("Bern, Bahnhof", state.query)
-        assertEquals("Bern, Bahnhof", state.station)
-        assertEquals(emptyList<StationSuggestion>(), state.suggestions)
-        coVerify(exactly = 1) { departureRepository.getDepartures("Bern, Bahnhof") }
-        // Der gesetzte Name darf keine neue Suche auslösen.
-        coVerify(exactly = 0) { stationRepository.searchStations("Bern, Bahnhof") }
-    }
-
-    @Test
-    fun searchStillRunningDoesNotReopenTheListAfterAClick() = runTest {
-        // Anfrage dauert 100 ms – kürzer als der debounce.
-        coEvery { stationRepository.searchStations("Bern") } coAnswers {
-            delay(100)
-            SuggestionsResult.Success(listOf(bern, bernBahnhof))
+        stationSelection.selections.test {
+            viewModel.onSuggestionClick(bernBahnhof)
+            assertEquals("Bern, Bahnhof", awaitItem())
         }
-        val viewModel = viewModel()
-
-        viewModel.onQueryChange("Bern")
-        advanceTimeBy(301) // debounce vorbei, Anfrage läuft
-        viewModel.onSuggestionClick(bern)
-        advanceTimeBy(150) // Anfrage wäre jetzt fertig
-        runCurrent()
-
-        assertEquals(emptyList<StationSuggestion>(), viewModel.uiState.value.suggestions)
     }
 
     @Test
-    fun onSearchClosesTheList() = runTest {
+    fun submitSendsTheTrimmedText() = runTest {
         val viewModel = viewModel()
-        viewModel.onQueryChange("Bern")
-        advanceUntilIdle()
+        viewModel.onQueryChange("  thun ")
 
-        viewModel.onSearch()
-        advanceUntilIdle()
+        stationSelection.selections.test {
+            assertTrue(viewModel.onSubmit())
+            // Unverändert bis auf die Leerzeichen: "thun" löst die API auf.
+            assertEquals("thun", awaitItem())
+        }
+    }
 
-        assertEquals(emptyList<StationSuggestion>(), viewModel.uiState.value.suggestions)
+    @Test
+    fun submitWithAnEmptyFieldSelectsNothing() = runTest {
+        val viewModel = viewModel()
+        viewModel.onQueryChange("   ")
+
+        stationSelection.selections.test {
+            assertFalse(viewModel.onSubmit())
+            expectNoEvents()
+        }
     }
 }

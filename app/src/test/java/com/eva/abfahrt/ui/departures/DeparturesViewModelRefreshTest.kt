@@ -123,13 +123,13 @@ class DeparturesViewModelRefreshTest {
     }
 
     @Test
-    fun searchDuringRefreshStopsTheIndicator() = runTest {
+    fun switchingStationDuringRefreshStopsTheIndicator() = runTest {
         coEvery { departureRepository.getDepartures(DEFAULT_STATION) } returns
             DepartureResult.Success(TEST_STATION, listOf(oldDeparture))
         val viewModel = viewModel()
         advanceUntilIdle()
 
-        // Der Refresh kommt nie zurück – er wird von der Suche abgebrochen.
+        // Der Refresh kommt nie zurück – er wird vom Wechsel abgebrochen.
         coEvery { departureRepository.getDepartures(DEFAULT_STATION) } coAnswers {
             CompletableDeferred<DepartureResult>().await()
         }
@@ -138,8 +138,8 @@ class DeparturesViewModelRefreshTest {
 
         viewModel.onRefresh()
         advanceUntilIdle()
-        viewModel.onQueryChange("Thun")
-        viewModel.onSearch()
+        // Ein Favorit lädt über denselben Weg wie eine Wahl im Suchscreen.
+        viewModel.onFavoriteClick(Station("8507100", "Thun"))
         advanceUntilIdle()
 
         val state = viewModel.uiState.value

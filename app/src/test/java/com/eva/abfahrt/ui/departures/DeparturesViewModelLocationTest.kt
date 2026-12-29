@@ -85,8 +85,7 @@ class DeparturesViewModelLocationTest {
         advanceUntilIdle()
 
         val state = viewModel.uiState.value
-        // Textfeld zeigt die gefundene Haltestelle, nicht mehr die alte Eingabe.
-        assertEquals("Bern, Bundesplatz", state.query)
+        // Die Suchleiste zeigt die gefundene Haltestelle.
         assertEquals("Bern, Bundesplatz", state.station)
         assertNull(state.locationProblem)
         assertFalse(state.isLocating)

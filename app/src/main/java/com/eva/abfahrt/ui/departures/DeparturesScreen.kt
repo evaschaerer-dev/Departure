@@ -56,6 +56,8 @@ fun DeparturesScreen(
      * Navigation – was daraufhin passiert, entscheidet AppNavigation.
      */
     onDepartureClick: (stationId: String, departure: Departure) -> Unit,
+    /** Suchleiste angetippt. Die Wahl kommt über StationSelection zurück. */
+    onSearchClick: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: DeparturesViewModel = koinViewModel(),
 ) {
@@ -82,11 +84,14 @@ fun DeparturesScreen(
     Column(modifier = modifier) {
         DeparturesHeader()
 
-        StationSearchField(
-            query = uiState.query,
-            onQueryChange = viewModel::onQueryChange,
-            onSearch = viewModel::onSearch,
-            onUseLocation = {
+        StationSearchBar(
+            station = uiState.station,
+            onClick = onSearchClick,
+        )
+
+        UseLocationButton(
+            isLocating = uiState.isLocating,
+            onClick = {
                 permissionLauncher.launch(
                     arrayOf(
                         Manifest.permission.ACCESS_FINE_LOCATION,
@@ -94,10 +99,6 @@ fun DeparturesScreen(
                     ),
                 )
             },
-            suggestions = uiState.suggestions,
-            onSuggestionClick = viewModel::onSuggestionClick,
-            onDismissSuggestions = viewModel::dismissSuggestions,
-            isLocating = uiState.isLocating,
         )
 
         uiState.locationProblem?.let { problem ->

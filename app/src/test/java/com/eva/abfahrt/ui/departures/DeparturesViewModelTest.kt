@@ -101,53 +101,6 @@ class DeparturesViewModelTest {
     }
 
     @Test
-    fun onQueryChangeDoesNotTriggerALoad() = runTest {
-        coEvery { departureRepository.getDepartures(DEFAULT_STATION) } returns
-            DepartureResult.Success(TEST_STATION, emptyList())
-
-        val viewModel = viewModel()
-
-        viewModel.uiState.test {
-            skipItems(1) // Loading
-            awaitItem() // Ergebnis des Starts
-
-            viewModel.onQueryChange("Thu")
-
-            val afterTyping = awaitItem()
-            assertEquals("Thu", afterTyping.query)
-            // Tippen aendert die geladene Haltestelle nicht.
-            assertEquals(DEFAULT_STATION, afterTyping.station)
-            cancelAndIgnoreRemainingEvents()
-        }
-    }
-
-    @Test
-    fun onSearchLoadsTheTrimmedQuery() = runTest {
-        coEvery { departureRepository.getDepartures(DEFAULT_STATION) } returns
-            DepartureResult.Success(TEST_STATION, emptyList())
-        coEvery { departureRepository.getDepartures("Thun") } returns
-            DepartureResult.Success(Station("8507100", "Thun"), listOf(departure))
-
-        val viewModel = viewModel()
-        advanceUntilIdle() // Start-Ladevorgang abschliessen
-
-        viewModel.onQueryChange("  Thun  ")
-        viewModel.onSearch()
-        advanceUntilIdle()
-
-        // Hier interessiert nur der Endzustand, nicht die Abfolge - deshalb
-        // advanceUntilIdle() statt Turbine: alle Coroutinen zu Ende laufen
-        // lassen und dann den aktuellen Wert pruefen.
-        val state = viewModel.uiState.value
-        assertEquals("  Thun  ", state.query)
-        assertEquals("Thun", state.station)
-        assertEquals(
-            DeparturesUiState.Content.Success(listOf(departure)),
-            state.content,
-        )
-    }
-
-    @Test
     fun passesCachedAtFromRepositoryToContent() = runTest {
         val cachedAt = Instant.parse("2026-12-26T07:55:00Z")
         coEvery { departureRepository.getDepartures(DEFAULT_STATION) } returns

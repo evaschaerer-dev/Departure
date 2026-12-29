@@ -7,7 +7,7 @@
 
     <string name="departures_title">Departures</string>
     <string name="station_label">Stop</string>
-    <string name="search">Search</string>
+    <string name="open_search">Search for a stop</string>
     <string name="use_location">Stops near me</string>
     <string name="locating">Finding your location …</string>
 

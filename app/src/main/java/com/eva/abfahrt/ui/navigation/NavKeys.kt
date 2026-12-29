@@ -18,6 +18,14 @@ import java.time.Instant
 data object DeparturesKey : NavKey
 
 /**
+ * Haltestellensuche. Ohne Argumente: Sie beginnt immer leer, und ihr Ergebnis
+ * geht nicht über den Key zurück, sondern über
+ * [com.eva.abfahrt.ui.search.StationSelection].
+ */
+@Serializable
+data object SearchKey : NavKey
+
+/**
  * Fahrtdetail. Genau das, was [com.eva.abfahrt.domain.JourneyRepository]
  * braucht, um die Fahrt neu zu laden – keine ganze Departure, denn der Key
  * wird gespeichert und soll klein bleiben.

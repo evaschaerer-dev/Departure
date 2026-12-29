@@ -1,16 +1,15 @@
 # Departure
 
-Ein Abfahrtsmonitor für den Schweizer öffentlichen Verkehr: Haltestelle eingeben
-oder orten lassen und die nächsten Abfahrten mit Linie, Ziel, Gleis und
-Verspätung sehen.
+Ein Abfahrtsmonitor für den Schweizer öffentlichen Verkehr: Haltestelle suchen
+oder orten lassen, die nächsten Abfahrten mit Linie, Ziel, Gleis und
+Verspätung sehen und jede Fahrt mit all ihren Halten aufklappen.
 
 Android-App in Kotlin und Jetpack Compose. Portfolio-Projekt – entsteht
 öffentlich, Schritt für Schritt.
 
-> **Status (Dezember 2026):** Die erste vertikale Scheibe läuft – von der
-> Eingabe mit Vorschlägen über die API bis zur Abfahrtstafel, dazu lokal
-> gespeicherte Favoriten und eine Offline-Anzeige der zuletzt geladenen
-> Tafel. Ein Tipp auf eine Abfahrt öffnet das Fahrtdetail mit allen Halten.
+> **Status (Dezember 2026):** Alle geplanten Funktionen laufen: drei Screens
+> (Abfahrtstafel, Haltestellensuche, Fahrtdetail) mit Navigation 3, lokal
+> gespeicherte Favoriten und eine Offline-Anzeige der zuletzt geladenen Tafel.
 
 ## Funktionen
 
@@ -21,7 +20,7 @@ Android-App in Kotlin und Jetpack Compose. Portfolio-Projekt – entsteht
 - [x] Deutsch, Französisch, Italienisch und Englisch, ab Android 13 pro App
       in den Systemeinstellungen wählbar
 - [x] Adaptive Icon mit Monochrome-Ebene für Themed Icons
-- [x] Haltestellensuche mit Vorschlägen während der Eingabe
+- [x] Eigener Suchscreen mit Vorschlägen während der Eingabe
 - [x] Favoriten lokal speichern
 - [x] Offline-Anzeige der zuletzt geladenen Daten
 - [x] Pull-to-Refresh
@@ -57,18 +56,18 @@ com.eva.abfahrt
 ├── domain         Modelle, Repository- und LocationProvider-Interfaces
 ├── ui/departures  Abfahrtstafel: Screen, Composables, ViewModel, UiState
 ├── ui/journey     Fahrtdetail: Screen, ViewModel, UiState
+├── ui/search      Haltestellensuche: Screen, ViewModel, Ergebnis an die Tafel
 ├── ui/navigation  Navigation 3: Schlüssel der Screens und NavDisplay
 └── di             Koin-Module
 ```
 
-Das ViewModel stellt einen `StateFlow<DeparturesUiState>` bereit. `UiState` ist
-eine `data class` mit den Eingabefeldern und einem verschachtelten
-`sealed interface Content` (`Loading`, `Success`, `Error`). So bleiben Suchfeld
-und gewählte Haltestelle sichtbar, während darunter geladen wird oder ein
-Fehler steht.
+Jeder Screen hat sein ViewModel mit einem `StateFlow<…UiState>`. Bei der Tafel
+ist `UiState` eine `data class` mit Haltestelle, Favoriten und Ortung und einem
+verschachtelten `sealed interface Content` (`Loading`, `Success`, `Error`). So
+bleiben Suchleiste und Favoriten sichtbar, während darunter geladen wird oder
+ein Fehler steht.
 
-Die Vorschläge während der Eingabe laufen über einen eigenen Flow der
-Suchtexte: `debounce` (300 ms) wartet, bis nicht mehr getippt wird, und
+Die Vorschläge im Suchscreen laufen über einen eigenen Flow der Suchtexte: `debounce` (300 ms) wartet, bis nicht mehr getippt wird, und
 `mapLatest` bricht eine noch laufende Anfrage ab, sobald neuer Text kommt. So
 kann keine langsame Antwort auf „Be“ die schnellere auf „Bern“ überschreiben.
 Eingaben unter zwei Zeichen lösen keine Anfrage aus.
@@ -101,6 +100,13 @@ Die Navigation läuft über Navigation 3. Der Back-Stack ist eine einfache
 Liste von Schlüsseln: Ein Tipp auf eine Abfahrt hängt einen `JourneyKey` an,
 Zurück entfernt ihn wieder. Jeder Eintrag bekommt sein eigenes ViewModel,
 das beim Zurückgehen weggeräumt wird – die nächste Fahrt startet frisch.
+
+Ein „Ergebnis zurückgeben“ kennt Navigation 3 nicht. Die gewählte Haltestelle
+gelangt deshalb über ein kleines gemeinsames Objekt vom Suchscreen zur Tafel:
+Die Suche legt den Namen in einen `Channel`, die Tafel nimmt ihn heraus und
+lädt – noch während der Suchscreen sich schliesst. Ein `Channel` statt eines
+`StateFlow`, weil eine Wahl ein Ereignis ist: Sie soll genau einmal ankommen,
+auch wenn man zweimal hintereinander dieselbe Haltestelle wählt.
 
 Einen Endpunkt für eine einzelne Fahrt hat die API nicht. Das Fahrtdetail
 fragt deshalb die Tafel der Haltestelle zur geplanten Abfahrtszeit ab und

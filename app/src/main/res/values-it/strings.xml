@@ -7,7 +7,7 @@
 
     <string name="departures_title">Partenze</string>
     <string name="station_label">Fermata</string>
-    <string name="search">Cerca</string>
+    <string name="open_search">Cerca una fermata</string>
     <string name="use_location">Fermata nelle vicinanze</string>
     <string name="locating">Rilevamento della posizione …</string>
 
