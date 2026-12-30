@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  # Allows starting a run manually from the Actions tab.
+  workflow_dispatch:
+
+# A newer push to the same branch cancels the run that is still going.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# Only read access: the workflow builds and tests, it publishes nothing.
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v5
+
+      # The Gradle daemon requires JDK 25 (gradle/gradle-daemon-jvm.properties).
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 25
+
+      # Caches Gradle dependencies and the build cache between runs and
+      # checks that gradle-wrapper.jar is an official Gradle release.
+      - uses: gradle/actions/setup-gradle@v5
+
+      - name: Build
+        run: ./gradlew assembleDebug
+
+      - name: Unit tests
+        run: ./gradlew testDebugUnitTest
+
+      # Instrumented tests need an emulator and only get compiled here,
+      # so that they at least can't break unnoticed.
+      - name: Compile instrumented tests
+        run: ./gradlew compileDebugAndroidTestKotlin
+
+      - name: Lint
+        run: ./gradlew lintDebug
+
+      # Reports also after a failure, that's when they are needed most.
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: reports
+          path: |
+            app/build/reports/
+            app/build/test-results/
+          retention-days: 14
