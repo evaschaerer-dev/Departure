@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Hintergrund-Ebene des Launcher-Icons, aus OEV-App-Logo.svg übernommen
-         (dort die Füllung des rect). Der Wert gehört zum Motiv: Ändert sich
-         das SVG, muss er mitwandern.
+    <!-- Background layer of the launcher icon, taken from OEV-App-Logo.svg
+         (the fill of the rect there). The value belongs to the motif: if the
+         SVG changes, it has to change along with it.
 
-         Sonst keine Farben hier: Die App-Farben kommen aus dem Compose-Theme
-         (DepartureTheme), nicht aus XML. -->
+         No other colors here: the app colors come from the Compose theme
+         (DepartureTheme), not from XML. -->
     <color name="ic_launcher_background">#050A24</color>
 </resources>

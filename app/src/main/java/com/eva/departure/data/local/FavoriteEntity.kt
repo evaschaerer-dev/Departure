@@ -5,20 +5,20 @@ import androidx.room3.Entity
 import androidx.room3.PrimaryKey
 
 /**
- * Eine Zeile der Tabelle `favorite`.
+ * One row of the `favorite` table.
  *
- * Eigene Klasse statt [com.eva.departure.domain.Station] mit Room-Annotationen:
- * So bleibt die Domain frei von Room, und Spalten wie [addedAt] tauchen
- * nicht im Rest der App auf.
+ * A separate class instead of [com.eva.departure.domain.Station] with Room
+ * annotations: this keeps the domain free of Room, and columns like
+ * [addedAt] don't show up in the rest of the app.
  */
 @Entity(tableName = "favorite")
 data class FavoriteEntity(
-    /** id der API, z. B. "8507000" für Bern. */
+    /** id from the API, e.g. "8507000" for Bern. */
     @PrimaryKey
     @ColumnInfo(name = "station_id")
     val stationId: String,
     val name: String,
-    /** Millisekunden seit 1970; nur für die Sortierung. */
+    /** Milliseconds since 1970; only used for sorting. */
     @ColumnInfo(name = "added_at")
     val addedAt: Long,
 )

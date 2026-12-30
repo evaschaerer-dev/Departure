@@ -19,21 +19,21 @@ class FusedLocationProvider(
 
     private val client = LocationServices.getFusedLocationProviderClient(context)
 
-    // SuppressLint ist hier vertretbar: hasPermission() prüft genau die
-    // Berechtigung, die getCurrentLocation verlangt, direkt davor.
+    // SuppressLint is justified here: hasPermission() checks exactly the
+    // permission getCurrentLocation requires, right before the call.
     @SuppressLint("MissingPermission")
     override suspend fun currentLocation(): LocationResult {
         if (!hasPermission()) return LocationResult.PermissionDenied
 
         val tokenSource = CancellationTokenSource()
 
-        // getCurrentLocation meldet sich über Callbacks. suspendCancellableCoroutine
-        // baut daraus eine suspend-Funktion: `continuation.resume(...)` liefert
-        // das Ergebnis an die wartende Coroutine zurück.
+        // getCurrentLocation reports back via callbacks. suspendCancellableCoroutine
+        // turns that into a suspend function: `continuation.resume(...)` hands
+        // the result back to the waiting coroutine.
         return suspendCancellableCoroutine { continuation ->
             client.getCurrentLocation(PRIORITY, tokenSource.token)
                 .addOnSuccessListener { location ->
-                    // location ist null, wenn kein Fix zustande kam.
+                    // location is null if no fix could be obtained.
                     continuation.resume(
                         if (location == null) {
                             LocationResult.Unavailable
@@ -46,8 +46,8 @@ class FusedLocationProvider(
                     continuation.resume(LocationResult.Unavailable)
                 }
 
-            // Bricht die Coroutine ab (Nutzer verlässt den Screen), wird auch
-            // die Standortsuche gestoppt - sonst läuft das GPS weiter.
+            // If the coroutine is cancelled (user leaves the screen), the
+            // location request is stopped too – otherwise the GPS keeps running.
             continuation.invokeOnCancellation { tokenSource.cancel() }
         }
     }
@@ -59,8 +59,8 @@ class FusedLocationProvider(
         }
 
     private companion object {
-        // BALANCED statt HIGH_ACCURACY: Haltestellen liegen rund 100 m
-        // auseinander, dafür reicht Netz-/WLAN-Ortung und spart Akku.
+        // BALANCED instead of HIGH_ACCURACY: stops are about 100 m apart, so
+        // network/Wi-Fi positioning is enough and saves battery.
         const val PRIORITY = Priority.PRIORITY_BALANCED_POWER_ACCURACY
 
         val PERMISSIONS = listOf(

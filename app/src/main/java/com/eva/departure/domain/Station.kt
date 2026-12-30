@@ -1,11 +1,11 @@
 package com.eva.departure.domain
 
 /**
- * Eine Haltestelle, wie die API sie kennt.
+ * A stop as the API knows it.
  *
- * [name] ist die kanonische Schreibweise aus `/v1/stationboard`: Die API
- * löst "bern" zu "Bern" und "zurich" zu "Zürich HB" auf. [id] ist stabil und
- * eindeutig – darüber werden Favoriten identifiziert, nicht über den Namen.
+ * [name] is the canonical spelling from `/v1/stationboard`: the API resolves
+ * "bern" to "Bern" and "zurich" to "Zürich HB". [id] is stable and unique –
+ * favourites are identified by it, not by the name.
  */
 data class Station(
     val id: String,

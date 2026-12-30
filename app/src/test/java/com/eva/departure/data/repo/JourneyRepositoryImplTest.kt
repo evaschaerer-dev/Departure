@@ -22,7 +22,7 @@ class JourneyRepositoryImplTest {
     private val api: TransportApi = mockk()
     private val repository = JourneyRepositoryImpl(api)
 
-    /** 21:31 Schweizer Winterzeit = 20:31 UTC. */
+    /** 21:31 Swiss winter time = 20:31 UTC. */
     private val departsAt = Instant.parse("2026-12-26T20:31:00Z")
 
     private fun entry(name: String, to: String) = JourneyDto(
@@ -50,7 +50,7 @@ class JourneyRepositoryImplTest {
 
         repository.getJourney("8507000", "000735", departsAt)
 
-        // Nicht 20:31 (UTC) und nicht die Zeitzone des Geräts.
+        // Not 20:31 (UTC) and not the device's time zone.
         coVerify { api.getStationboardAt("8507000", "2026-12-26 21:31", any()) }
     }
 

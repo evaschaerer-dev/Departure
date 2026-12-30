@@ -14,14 +14,14 @@ import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
 
 /**
- * Hält den Backstack und zeigt dessen obersten Eintrag.
+ * Holds the back stack and shows its top entry.
  *
- * Bei Navigation 3 ist der Backstack eine gewöhnliche Liste: Navigieren heisst
- * `add`, zurück heisst `removeLastOrNull`. Es gibt keinen NavController, der
- * den Zustand versteckt.
+ * With Navigation 3 the back stack is an ordinary list: navigating means
+ * `add`, going back means `removeLastOrNull`. There is no NavController
+ * hiding the state.
  *
- * Der Backstack lebt hier und nicht im ViewModel: rememberNavBackStack
- * speichert ihn selbst (wie rememberSaveable), und er gehört zur Activity.
+ * The back stack lives here and not in the ViewModel: rememberNavBackStack
+ * saves it itself (like rememberSaveable), and it belongs to the activity.
  */
 @Composable
 fun AppNavigation(modifier: Modifier = Modifier) {
@@ -30,14 +30,14 @@ fun AppNavigation(modifier: Modifier = Modifier) {
     NavDisplay(
         backStack = backStack,
         modifier = modifier,
-        // Systemgeste "zurück" und Zurück-Pfeil landen beide hier.
+        // The system back gesture and the back arrow both end up here.
         onBack = { backStack.removeLastOrNull() },
         entryDecorators = listOf(
-            // Scrollposition & Co. pro Eintrag sichern (rememberSaveable).
+            // Save scroll position & co. per entry (rememberSaveable).
             rememberSaveableStateHolderNavEntryDecorator(),
-            // Jeder Eintrag bekommt seinen eigenen ViewModelStore: Zwei
-            // geöffnete Fahrten haben zwei JourneyViewModels, und das
-            // DeparturesViewModel überlebt, während das Detail offen ist.
+            // Every entry gets its own ViewModelStore: two open trips have
+            // two JourneyViewModels, and the DeparturesViewModel survives
+            // while the detail is open.
             rememberViewModelStoreNavEntryDecorator(),
         ),
         entryProvider = entryProvider {
@@ -57,16 +57,16 @@ fun AppNavigation(modifier: Modifier = Modifier) {
             }
 
             entry<SearchKey> {
-                // Zurück zur Tafel, ob mit oder ohne Wahl. Die gewählte
-                // Haltestelle ist zu diesem Zeitpunkt schon unterwegs
-                // (StationSelection), die Tafel lädt sie bereits.
+                // Back to the board, with or without a choice. The chosen
+                // stop is already on its way at this point (StationSelection),
+                // the board is already loading it.
                 SearchScreen(onDone = { backStack.removeLastOrNull() })
             }
 
             entry<JourneyKey> { key ->
                 JourneyScreen(
-                    // parametersOf reicht den Key an den Konstruktor weiter,
-                    // siehe viewModelModule.
+                    // parametersOf passes the key on to the constructor,
+                    // see viewModelModule.
                     viewModel = koinViewModel(parameters = { parametersOf(key) }),
                     onBack = { backStack.removeLastOrNull() },
                 )

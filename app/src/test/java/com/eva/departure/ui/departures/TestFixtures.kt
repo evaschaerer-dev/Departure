@@ -3,8 +3,8 @@ package com.eva.departure.ui.departures
 import com.eva.departure.domain.Station
 
 /**
- * Aufgelöste Haltestelle für `DepartureResult.Success` in ViewModel-Tests.
- * Die meisten Tests prüfen nur die Abfahrten; welche Station dabei steht,
- * spielt dort keine Rolle.
+ * Resolved stop for `DepartureResult.Success` in ViewModel tests.
+ * Most tests only check the departures; which station comes with them
+ * doesn't matter there.
  */
 internal val TEST_STATION = Station(id = "8507000", name = "Bern")

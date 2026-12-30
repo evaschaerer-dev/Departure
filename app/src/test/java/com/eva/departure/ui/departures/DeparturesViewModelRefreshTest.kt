@@ -30,9 +30,9 @@ import org.junit.Test
 import java.time.Instant
 
 /**
- * Pull-to-Refresh. Die Antworten des Repositorys werden hier über ein
- * [CompletableDeferred] zurückgehalten: So lässt sich der Zustand *während*
- * des Ladens prüfen, ohne dass es auf die genaue Abfolge der Emissionen ankommt.
+ * Pull-to-refresh. The repository's responses are held back here via a
+ * [CompletableDeferred]: that way the state *during* loading can be checked
+ * without depending on the exact order of emissions.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class DeparturesViewModelRefreshTest {
@@ -88,7 +88,7 @@ class DeparturesViewModelRefreshTest {
         viewModel.onRefresh()
         advanceUntilIdle()
 
-        // Während des Ladens: Indikator an, alte Tafel und Stern bleiben.
+        // While loading: indicator on, old board and star stay.
         val during = viewModel.uiState.value
         assertTrue(during.isRefreshing)
         assertEquals(DeparturesUiState.Content.Success(listOf(oldDeparture)), during.content)
@@ -104,8 +104,8 @@ class DeparturesViewModelRefreshTest {
 
     @Test
     fun refreshAfterAnErrorLoadsTheStationAgain() = runTest {
-        // Beim Fehler gibt es keine currentStation – trotzdem soll Ziehen
-        // die zuletzt gewählte Haltestelle neu laden.
+        // After an error there is no currentStation – pulling should still
+        // reload the last chosen stop.
         coEvery { departureRepository.getDepartures(DEFAULT_STATION) } returns
             DepartureResult.Failure(DataError.Network)
 
@@ -129,7 +129,7 @@ class DeparturesViewModelRefreshTest {
         val viewModel = viewModel()
         advanceUntilIdle()
 
-        // Der Refresh kommt nie zurück – er wird vom Wechsel abgebrochen.
+        // The refresh never returns – it is cancelled by the switch.
         coEvery { departureRepository.getDepartures(DEFAULT_STATION) } coAnswers {
             CompletableDeferred<DepartureResult>().await()
         }
@@ -138,7 +138,7 @@ class DeparturesViewModelRefreshTest {
 
         viewModel.onRefresh()
         advanceUntilIdle()
-        // Ein Favorit lädt über denselben Weg wie eine Wahl im Suchscreen.
+        // A favorite loads the same way as a choice in the search screen.
         viewModel.onFavoriteClick(Station("8507100", "Thun"))
         advanceUntilIdle()
 

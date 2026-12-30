@@ -1,39 +1,39 @@
 <resources>
-    <!-- Eigenname, bleibt in allen Sprachen gleich und wird nicht uebersetzt. -->
+    <!-- Proper name, identical in all languages and not translated. -->
     <string name="app_name" translatable="false">Departure</string>
 
-    <!-- Kopfbereich und Suche -->
+    <!-- Header and search -->
     <string name="departures_title">Abfahrten</string>
     <string name="station_label">Haltestelle</string>
     <string name="open_search">Haltestelle suchen</string>
     <string name="use_location">Haltestelle in meiner Nähe</string>
     <string name="locating">Standort wird ermittelt …</string>
 
-    <!-- Standort-Hinweise -->
+    <!-- Location hints -->
     <string name="location_permission_denied">Ohne Standortfreigabe kann die nächste Haltestelle nicht ermittelt werden.</string>
     <string name="location_unavailable">Kein Standort verfügbar. Ist die Ortung eingeschaltet?</string>
     <string name="location_no_station_nearby">In der Nähe wurde keine Haltestelle gefunden.</string>
 
-    <!-- Abfahrtstafel -->
+    <!-- Departure board -->
     <string name="departures_empty">Es gibt zur Zeit keine Abfahrten</string>
 
-    <!-- Fehler -->
+    <!-- Errors -->
     <string name="error_network">Keine Verbindung. Prüf dein Netz und versuch es nochmal.</string>
     <string name="error_not_found">Diese Haltestelle kennen wir nicht. Vielleicht ein Tippfehler?</string>
     <string name="error_unknown">Da ist etwas schiefgelaufen.</string>
     <string name="retry">Erneut versuchen</string>
 
-    <!-- Favoriten -->
+    <!-- Favorites -->
     <string name="favorite_toggle">Favorit</string>
     <string name="favorites_label">Favoriten</string>
 
-    <!-- Offline-Anzeige; %1$s = Uhrzeit HH:mm -->
+    <!-- Offline notice; %1$s = time HH:mm -->
     <string name="offline_since">Offline – Stand %1$s</string>
-    <!-- Abfahrtsstelle; %1$s ist die Bezeichnung der API, z. B. "7" oder "F". -->
+    <!-- Departure point; %1$s is the API's label, e.g. "7" or "F". -->
     <string name="platform_train">Gleis %1$s</string>
     <string name="platform_bus_tram">Kante %1$s</string>
     <string name="platform_ship">Steg %1$s</string>
-    <!-- Fahrtdetail -->
+    <!-- Journey detail -->
     <string name="navigate_back">Zurück</string>
     <string name="journey_not_found">Diese Fahrt ist nicht mehr verfügbar.</string>
 </resources>

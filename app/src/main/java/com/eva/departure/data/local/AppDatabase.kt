@@ -5,18 +5,18 @@ import androidx.room3.Database
 import androidx.room3.RoomDatabase
 
 /**
- * Die lokale Datenbank der App. Room erzeugt die Implementierung per KSP.
+ * The app's local database. Room generates the implementation via KSP.
  *
- * `version` muss bei jeder Schemaänderung erhöht werden, zusammen mit einer
- * Migration – sonst stürzt die App bei bestehenden Nutzern beim Start ab.
+ * `version` must be increased on every schema change, together with a
+ * migration – otherwise the app crashes on start for existing users.
  *
- * Version 2 bringt den Cache für die Offline-Anzeige. Die Migration von 1
- * schreibt Room selbst (`AutoMigration`): Es vergleicht dafür
- * `schemas/…/1.json` mit dem neuen Schema. Für neue Tabellen reicht das;
- * umbenannte oder gelöschte Spalten bräuchten eine `AutoMigrationSpec`.
+ * Version 2 adds the cache for the offline view. Room writes the migration
+ * from 1 itself (`AutoMigration`): it compares `schemas/…/1.json` with the
+ * new schema. That's enough for new tables; renamed or deleted columns would
+ * need an `AutoMigrationSpec`.
  *
- * Version 3 ergänzt `cached_departure.transport_mode`. Eine neue Spalte mit
- * Default kann Room ebenfalls selbst migrieren.
+ * Version 3 adds `cached_departure.transport_mode`. Room can also migrate a
+ * new column with a default by itself.
  */
 @Database(
     entities = [

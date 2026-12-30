@@ -5,16 +5,16 @@ import com.eva.departure.data.remote.dto.LocationsResponseDto
 import com.eva.departure.domain.StationSuggestion
 
 /**
- * Filtert Adressen heraus und behält die Reihenfolge der API bei.
+ * Filters out addresses and keeps the API's order.
  *
- * Anders als bei [toNearbyStations] wird nicht sortiert: Die Textsuche hat
- * keine Distanz, und die API ordnet schon nach Relevanz ("Bern" vor
- * "Bern, Bahnhof" vor "Bern Wankdorf").
+ * Unlike [toNearbyStations], nothing is sorted: the text search has no
+ * distance, and the API already orders by relevance ("Bern" before
+ * "Bern, Bahnhof" before "Bern Wankdorf").
  */
 fun LocationsResponseDto.toStationSuggestions(): List<StationSuggestion> =
     stations
         .mapNotNull { it.toStationSuggestion() }
-        // Stabile Keys für die LazyColumn: dieselbe id darf nicht zweimal kommen.
+        // Stable keys for the LazyColumn: the same id must not appear twice.
         .distinctBy { it.id }
 
 private fun LocationDto.toStationSuggestion(): StationSuggestion? {

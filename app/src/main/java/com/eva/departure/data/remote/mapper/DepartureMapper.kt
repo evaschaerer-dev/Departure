@@ -9,18 +9,18 @@ import com.eva.departure.domain.TransportMode
 import java.time.Instant
 
 /**
- * Übersetzt die API-Antwort in Domain-Modelle.
+ * Translates the API response into domain models.
  *
- * Unvollständige Einträge werden verworfen statt mit Platzhaltern aufgefüllt:
- * eine Abfahrt ohne Zeitpunkt oder Ziel kann die Tafel nicht sinnvoll anzeigen.
+ * Incomplete entries are dropped instead of being filled with placeholders:
+ * the board cannot sensibly show a departure without a time or destination.
  */
 fun StationboardResponseDto.toDepartures(): List<Departure> =
     stationboard.mapNotNull { it.toDeparture() }
 
 /**
- * Die Haltestelle, zu der die API die Eingabe aufgelöst hat. Geprüft gegen
- * die echte API: "bern" → 8507000 "Bern", "zurich" → 8503000 "Zürich HB".
- * Ohne id oder Name `null` – dann gilt die Haltestelle als nicht gefunden.
+ * The stop the API resolved the input to. Checked against the real API:
+ * "bern" → 8507000 "Bern", "zurich" → 8503000 "Zürich HB".
+ * `null` without id or name – then the stop counts as not found.
  */
 fun StationDto.toStation(): Station? {
     val id = id?.takeIf { it.isNotBlank() } ?: return null
@@ -28,19 +28,19 @@ fun StationDto.toStation(): Station? {
     return Station(id = id, name = name)
 }
 
-/** Gibt `null` zurück, wenn ein Pflichtfeld fehlt. */
+/** Returns `null` if a required field is missing. */
 fun JourneyDto.toDeparture(): Departure? {
     val stop = stop ?: return null
     val timestamp = stop.departureTimestamp ?: return null
     val destination = to?.takeIf { it.isNotBlank() } ?: return null
 
-    // "S" + "4" -> "S 4"; fehlt eines der beiden, bleibt das andere stehen.
+    // "S" + "4" -> "S 4"; if one of the two is missing, the other one remains.
     val line = listOfNotNull(category, number)
         .joinToString(separator = " ")
         .ifBlank { return null }
 
     return Departure(
-        // Fällt die Fahrtnummer aus, bleibt Linie + Zeit als stabiler Key übrig.
+        // If the trip number is missing, line + time remain as a stable key.
         id = name?.takeIf { it.isNotBlank() } ?: "$line@$timestamp",
         line = line,
         destination = destination,
@@ -51,7 +51,7 @@ fun JourneyDto.toDeparture(): Departure? {
     )
 }
 
-/** Kategorien aus echten Antworten, siehe [TransportMode]. */
+/** Categories from real responses, see [TransportMode]. */
 internal fun transportModeOf(category: String?): TransportMode = when (category) {
     "B" -> TransportMode.Bus
     "T" -> TransportMode.Tram

@@ -36,12 +36,12 @@ import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
 /**
- * Automatische Aktualisierung alle 60 s, solange der Screen sichtbar ist.
+ * Automatic refresh every 60 s while the screen is visible.
  *
- * Achtung: Läuft die Aktualisierung, nie `advanceUntilIdle()` aufrufen. Die
- * Schleife plant immer wieder ein neues `delay` ein, "idle" wird es also nie –
- * der Test hinge. Stattdessen gezielt mit [tick] vorspulen und am Ende
- * `stopAutoRefresh()` aufrufen.
+ * Caution: while the refresh is running, never call `advanceUntilIdle()`. The
+ * loop keeps scheduling a new `delay`, so it never becomes "idle" – the test
+ * would hang. Instead, fast-forward deliberately with [tick] and call
+ * `stopAutoRefresh()` at the end.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class DeparturesViewModelAutoRefreshTest {
@@ -74,8 +74,8 @@ class DeparturesViewModelAutoRefreshTest {
     }
 
     /**
-     * `testScheduler.timeSource` statt der echten Uhr: So misst das ViewModel
-     * "wie lange her" in derselben virtuellen Zeit, in der `delay` läuft.
+     * `testScheduler.timeSource` instead of the real clock: that way the
+     * ViewModel measures "how long ago" in the same virtual time `delay` runs in.
      */
     private fun TestScope.viewModel() = DeparturesViewModel(
         departureRepository = departureRepository,
@@ -85,7 +85,7 @@ class DeparturesViewModelAutoRefreshTest {
         timeSource = testScheduler.timeSource,
     )
 
-    /** Virtuelle Zeit vorspulen und alles ausführen, was genau dann fällig ist. */
+    /** Fast-forward virtual time and run everything that is due at exactly that moment. */
     private fun TestScope.tick(duration: Duration) {
         advanceTimeBy(duration)
         runCurrent()
@@ -102,7 +102,7 @@ class DeparturesViewModelAutoRefreshTest {
         assertRequests(1)
 
         viewModel.startAutoRefresh()
-        // Tafel ist frisch: Kein sofortiges Neuladen.
+        // Board is fresh: no immediate reload.
         runCurrent()
         assertRequests(1)
 
@@ -133,7 +133,7 @@ class DeparturesViewModelAutoRefreshTest {
         val viewModel = viewModel()
         advanceUntilIdle()
 
-        // App eine Viertelstunde im Hintergrund, keine Aktualisierung.
+        // App in the background for a quarter of an hour, no refresh.
         tick(15.minutes)
         assertRequests(1)
 
@@ -158,8 +158,9 @@ class DeparturesViewModelAutoRefreshTest {
     }
 
     /**
-     * Nach einem Fehler gilt die Tafel als "nie geladen". Zählte nur ein
-     * Erfolg, wäre die Wartezeit immer 0, und die Schleife fragte ohne Pause an.
+     * After an error the board counts as "never loaded". If only a success
+     * counted, the waiting time would always be 0, and the loop would request
+     * without a pause.
      */
     @Test
     fun errorsAreRetriedOncePerMinuteNotInALoop() = runTest {
@@ -189,7 +190,7 @@ class DeparturesViewModelAutoRefreshTest {
         viewModel.startAutoRefresh()
         tick(60.seconds)
 
-        // Anfrage läuft: alte Tafel bleibt, kein Spinner, kein Indikator.
+        // Request running: old board stays, no spinner, no indicator.
         val during = viewModel.uiState.value
         assertEquals(DeparturesUiState.Content.Success(listOf(departure)), during.content)
         assertFalse(during.isRefreshing)

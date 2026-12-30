@@ -24,7 +24,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
 
-/** Die Tafel lädt, was im Suchscreen gewählt wurde. */
+/** The board loads whatever was chosen in the search screen. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class DeparturesViewModelSearchTest {
 

@@ -5,33 +5,33 @@ import kotlinx.serialization.Serializable
 import java.time.Instant
 
 /*
- * Die Ziele der App. Ein Key beschreibt einen Screen samt seinen Argumenten;
- * der Backstack ist schlicht eine Liste solcher Keys.
+ * The app's destinations. A key describes a screen together with its
+ * arguments; the back stack is simply a list of such keys.
  *
- * @Serializable, damit rememberNavBackStack den Backstack speichern kann:
- * Nach Drehen oder wenn Android die App im Hintergrund beendet, steht man
- * wieder auf derselben Fahrt.
+ * @Serializable so that rememberNavBackStack can save the back stack: after
+ * a rotation, or when Android kills the app in the background, you are back
+ * on the same trip.
  */
 
-/** Startziel: die Abfahrtstafel. */
+/** Start destination: the departure board. */
 @Serializable
 data object DeparturesKey : NavKey
 
 /**
- * Haltestellensuche. Ohne Argumente: Sie beginnt immer leer, und ihr Ergebnis
- * geht nicht über den Key zurück, sondern über
+ * Stop search. No arguments: it always starts empty, and its result doesn't
+ * go back via the key but via
  * [com.eva.departure.ui.search.StationSelection].
  */
 @Serializable
 data object SearchKey : NavKey
 
 /**
- * Fahrtdetail. Genau das, was [com.eva.departure.domain.JourneyRepository]
- * braucht, um die Fahrt neu zu laden – keine ganze Departure, denn der Key
- * wird gespeichert und soll klein bleiben.
+ * Journey detail. Exactly what [com.eva.departure.domain.JourneyRepository]
+ * needs to reload the trip – not a whole Departure, because the key is
+ * saved and should stay small.
  *
- * Die Zeit als Long statt Instant: kotlinx.serialization kennt Instant nicht
- * ohne eigenen Serializer.
+ * The time as Long instead of Instant: kotlinx.serialization doesn't know
+ * Instant without a custom serializer.
  */
 @Serializable
 data class JourneyKey(

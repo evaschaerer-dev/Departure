@@ -1,8 +1,8 @@
 <resources>
     <!--
-      Italienisch. app_name fehlt hier absichtlich: ein Eigenname wird nicht
-      uebersetzt, Android faellt dafuer automatisch auf values/strings.xml
-      zurueck.
+      Italian. app_name is deliberately missing here: a proper name is not
+      translated, Android automatically falls back to values/strings.xml
+      for it.
     -->
 
     <string name="departures_title">Partenze</string>
@@ -22,11 +22,11 @@
     <string name="error_unknown">Qualcosa è andato storto.</string>
     <string name="retry">Riprova</string>
 
-    <!-- Favoriten -->
+    <!-- Favorites -->
     <string name="favorite_toggle">Preferito</string>
     <string name="favorites_label">Preferiti</string>
 
-    <!-- Offline-Anzeige; %1$s = Uhrzeit HH:mm -->
+    <!-- Offline notice; %1$s = time HH:mm -->
     <string name="offline_since">Offline – dati delle %1$s</string>
     <string name="platform_train">Binario %1$s</string>
     <string name="platform_bus_tram">Corsia %1$s</string>

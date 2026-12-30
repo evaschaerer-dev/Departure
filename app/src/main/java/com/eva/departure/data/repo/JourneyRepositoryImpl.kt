@@ -13,11 +13,11 @@ import java.time.format.DateTimeFormatter
 import kotlin.coroutines.cancellation.CancellationException
 
 /**
- * Lädt die Tafel der Haltestelle ab der Abfahrtszeit der Fahrt und sucht die
- * Fahrt darin. Die Halte stehen schon in der Tafel (`passList`), ein eigener
- * Endpunkt ist nicht nötig.
+ * Loads the stop's board from the trip's departure time and looks for the
+ * trip in it. The stops are already part of the board (`passList`), so no
+ * separate endpoint is needed.
  *
- * Kein Offline-Cache: Der speichert keine Zwischenhalte.
+ * No offline cache: it doesn't store intermediate stops.
  */
 class JourneyRepositoryImpl(
     private val api: TransportApi,
@@ -33,8 +33,8 @@ class JourneyRepositoryImpl(
                 stationId = stationId,
                 datetime = DATETIME_FORMAT.format(scheduledDeparture),
             )
-            // Über dieselbe id wie auf der Tafel suchen, inklusive deren
-            // Ersatz-id, falls die API keine Fahrtnummer liefert.
+            // Search by the same id as on the board, including its fallback
+            // id in case the API provides no trip number.
             val journey = response.stationboard
                 .firstOrNull { it.toDeparture()?.id == departureId }
                 ?.toJourney()
@@ -53,8 +53,8 @@ class JourneyRepositoryImpl(
 
     private companion object {
         /**
-         * Schweizer Ortszeit, nicht die des Geräts: Die API rechnet in
-         * Europe/Zurich, egal wo das Telefon gerade ist.
+         * Swiss local time, not the device's: the API works in
+         * Europe/Zurich, wherever the phone happens to be.
          */
         val DATETIME_FORMAT: DateTimeFormatter = DateTimeFormatter
             .ofPattern("yyyy-MM-dd HH:mm")

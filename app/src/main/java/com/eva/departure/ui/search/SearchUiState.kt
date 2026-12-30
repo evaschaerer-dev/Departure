@@ -3,12 +3,12 @@ package com.eva.departure.ui.search
 import com.eva.departure.domain.StationSuggestion
 
 /**
- * Zustand des Suchscreens. Eine einfache data class ohne Loading/Error: Die
- * Vorschläge sind ein Extra. Schlägt die Suche fehl, bleibt die Liste leer,
- * und man kann den Text trotzdem absenden – die Tafel meldet dann den Fehler.
+ * State of the search screen. A plain data class without Loading/Error: the
+ * suggestions are an extra. If the search fails, the list stays empty, and
+ * the text can still be submitted – the board then reports the error.
  */
 data class SearchUiState(
-    /** Was im Textfeld steht; ändert sich bei jedem Tastendruck. */
+    /** What's in the text field; changes on every keystroke. */
     val query: String = "",
     val suggestions: List<StationSuggestion> = emptyList(),
 )

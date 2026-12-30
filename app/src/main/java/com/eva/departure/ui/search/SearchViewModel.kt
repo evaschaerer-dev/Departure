@@ -19,15 +19,14 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 
 /**
- * Haltestelle suchen, mit Vorschlägen während der Eingabe.
+ * Search for a stop, with suggestions while typing.
  *
- * Die Logik gibt es schon: im DeparturesViewModel (`onQueryChange`,
- * `observeSuggestions`, `loadSuggestions`). Sie zieht hierher um. Einfacher
- * wird sie dabei auch: Nach der Wahl schliesst sich der ganze Screen, eine
- * Liste, die wieder aufgeht, gibt es nicht mehr.
+ * The logic used to live in DeparturesViewModel and moved here. It got
+ * simpler on the way: after a choice the whole screen closes, so there is no
+ * longer a list that opens up again.
  *
- * Lebt nur, solange der Suchscreen offen ist (eigener ViewModelStore pro
- * Eintrag im Backstack). Jede Suche beginnt darum mit einem leeren Feld.
+ * Lives only while the search screen is open (its own ViewModelStore per
+ * back stack entry). Every search therefore starts with an empty field.
  */
 class SearchViewModel(
     private val stationRepository: StationRepository,
@@ -38,8 +37,8 @@ class SearchViewModel(
     val uiState: StateFlow<SearchUiState> = _uiState.asStateFlow()
 
     /**
-     * Nur [onQueryChange] schreibt hier hinein, wie im DeparturesViewModel.
-     * Der Flow darauf liefert die Vorschläge.
+     * Only [onQueryChange] writes to this. The flow built on it delivers the
+     * suggestions.
      */
     private val searchQuery = MutableStateFlow("")
 
@@ -52,18 +51,18 @@ class SearchViewModel(
         searchQuery.value = query
     }
 
-    /** Der Screen schliesst sich danach selbst (SearchScreen). */
+    /** The screen closes itself afterwards (SearchScreen). */
     fun onSuggestionClick(suggestion: StationSuggestion) {
-        // Mehr braucht es nicht: Die Tafel lädt, sobald der Name ankommt.
+        // Nothing more is needed: the board loads as soon as the name arrives.
         stationSelection.select(suggestion.name)
     }
 
     /**
-     * Lupe auf der Tastatur: den eingetippten Text so absenden, wie er ist.
-     * Die API löst ihn auf ("bern" → "Bern").
+     * Search key on the keyboard: submit the typed text as it is. The API
+     * resolves it ("bern" → "Bern").
      *
-     * @return `true`, wenn etwas gewählt wurde und sich der Screen schliessen
-     *   soll; `false` bei leerem Feld – dann bleibt man in der Suche.
+     * @return `true` if something was chosen and the screen should close;
+     *   `false` for an empty field – then you stay in the search.
      */
     fun onSubmit(): Boolean {
         val stationName = _uiState.value.query.trim()
@@ -77,9 +76,9 @@ class SearchViewModel(
     private fun observeSuggestions() {
         searchQuery
             .debounce { query ->
-                // Kurze Eingaben brauchen keine Anfrage, also auch kein Warten:
-                // Wer das Feld leert, sieht die Liste sofort verschwinden statt
-                // erst nach 300 ms.
+                // Short input needs no request, so no waiting either: whoever
+                // clears the field sees the list disappear immediately
+                // instead of only after 300 ms.
                 if (query.trim().length < MIN_QUERY_LENGTH) 0L else SUGGESTION_DEBOUNCE_MS
             }
             .map { it.trim() }
@@ -93,8 +92,8 @@ class SearchViewModel(
         if (query.length < MIN_QUERY_LENGTH) return emptyList()
         return when (val result = stationRepository.searchStations(query)) {
             is SuggestionsResult.Success -> result.suggestions
-            // Fehler still schlucken: Ohne Vorschläge lässt sich der Text
-            // trotzdem absenden, und dann meldet die Tafel das Netzproblem.
+            // Swallow errors silently: without suggestions the text can still
+            // be submitted, and then the board reports the network problem.
             is SuggestionsResult.Failure -> emptyList()
         }
     }

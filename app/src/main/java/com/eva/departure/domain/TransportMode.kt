@@ -1,13 +1,13 @@
 package com.eva.departure.domain
 
 /**
- * Verkehrsmittel einer Abfahrt. Bestimmt, wie die UI die Abfahrtsstelle
- * benennt: Gleis, Kante oder Steg.
+ * Mode of transport of a departure. Determines how the UI labels the
+ * departure point: platform, bay or pier.
  *
- * Abgeleitet aus `category` der API (geprüft gegen echte Antworten): `B` Bus,
- * `T` Tram, `BAT` Schiff; Züge heissen `S`, `IC`, `IR`, `RE`, `R`, `EC`,
- * `ICE` usw. Unbekannte Kategorien gelten als Zug – die meisten Kategorien
- * sind Zugkategorien.
+ * Derived from the API's `category` (checked against real responses): `B` bus,
+ * `T` tram, `BAT` ship; trains are `S`, `IC`, `IR`, `RE`, `R`, `EC`, `ICE`
+ * etc. Unknown categories count as trains – most categories are train
+ * categories.
  */
 enum class TransportMode {
     Train,

@@ -24,12 +24,12 @@ import org.junit.Before
 import org.junit.Test
 
 /**
- * Übernommen aus DeparturesViewModelSuggestionsTest, angepasst an den
- * eigenen Screen: Statt eine Tafel zu laden, landet die Wahl in
+ * Taken over from DeparturesViewModelSuggestionsTest, adapted to the
+ * separate screen: instead of loading a board, the choice ends up in
  * [StationSelection].
  *
- * Die Zeit ist virtuell: `advanceTimeBy(300)` spult die Uhr des
- * Test-Dispatchers vor, statt 300 ms zu warten.
+ * Time is virtual: `advanceTimeBy(300)` fast-forwards the test dispatcher's
+ * clock instead of waiting 300 ms.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class SearchViewModelTest {
@@ -59,7 +59,7 @@ class SearchViewModelTest {
 
     @Test
     fun startsWithAnEmptyField() {
-        // Läuft schon jetzt: Der Anfangszustand steht in SearchUiState.
+        // Already passes now: the initial state is defined in SearchUiState.
         assertEquals(SearchUiState(), viewModel().uiState.value)
     }
 
@@ -157,7 +157,7 @@ class SearchViewModelTest {
 
         stationSelection.selections.test {
             assertTrue(viewModel.onSubmit())
-            // Unverändert bis auf die Leerzeichen: "thun" löst die API auf.
+            // Unchanged except for the whitespace: the API resolves "thun".
             assertEquals("thun", awaitItem())
         }
     }

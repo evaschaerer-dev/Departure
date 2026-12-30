@@ -9,21 +9,21 @@ import org.koin.dsl.module
 
 val viewModelModule = module {
 
-    // `single`: Es muss genau ein Exemplar geben, sonst legt die Suche ihre
-    // Wahl in einen Kanal, den die Tafel gar nicht kennt.
+    // `single`: there must be exactly one instance, otherwise the search puts
+    // its choice into a channel the board doesn't even know about.
     single { StationSelection() }
 
-    // Ausgeschrieben statt viewModelOf(::DeparturesViewModel): viewModelOf
-    // würde auch für timeSource ein get() aufrufen und den Default-Wert
-    // ignorieren. So gilt der Default, und nur die Tests setzen eine andere Uhr.
+    // Spelled out instead of viewModelOf(::DeparturesViewModel): viewModelOf
+    // would call get() for timeSource as well and ignore the default value.
+    // This way the default applies, and only the tests set a different clock.
     viewModel {
         DeparturesViewModel(
             departureRepository = get(),
             stationRepository = get(),
             favoritesRepository = get(),
             locationProvider = get(),
-            // Ausdrücklich übergeben: Der Default im Konstruktor wäre ein
-            // eigenes, zweites Exemplar – die Wahl käme nie an.
+            // Passed explicitly: the default in the constructor would be a
+            // separate, second instance – the choice would never arrive.
             stationSelection = get(),
         )
     }
@@ -35,8 +35,8 @@ val viewModelModule = module {
         )
     }
 
-    // `params` sind die Werte aus koinViewModel(parameters = { parametersOf(key) }).
-    // params.get() holt den ersten davon, passend zum Typ JourneyKey.
+    // `params` are the values from koinViewModel(parameters = { parametersOf(key) }).
+    // params.get() fetches the first of them, matching the type JourneyKey.
     viewModel { params ->
         JourneyViewModel(
             key = params.get(),

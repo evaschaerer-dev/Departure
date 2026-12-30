@@ -39,8 +39,8 @@ class StationRepositoryImplTest {
 
     @Test
     fun rejectsStationsFartherThanTwoKilometres() = runTest {
-        // Echte Antwort fuer den Standard-Emulatorstandort in Kalifornien:
-        // Die API liefert Brest in der Bretagne, 8659 km entfernt.
+        // Real response for the default emulator location in California:
+        // the API returns Brest in Brittany, 8659 km away.
         coEvery { api.getLocations(any(), any()) } returns LocationsResponseDto(
             stations = listOf(
                 LocationDto(id = "8747400", name = "Brest (F)", distance = 8_659_876.0),

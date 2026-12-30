@@ -30,7 +30,7 @@ import org.junit.Before
 import org.junit.Test
 import java.time.Instant
 
-/** Deckt den Weg Standort -> nächste Haltestelle -> Abfahrten ab. */
+/** Covers the path location -> nearest stop -> departures. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class DeparturesViewModelLocationTest {
 
@@ -50,7 +50,7 @@ class DeparturesViewModelLocationTest {
     fun setUp() {
         Dispatchers.setMain(StandardTestDispatcher())
         every { favoritesRepository.observeFavorites() } returns MutableStateFlow(emptyList<Station>())
-        // Startladen beim init des ViewModels.
+        // Initial load in the ViewModel's init.
         coEvery { departureRepository.getDepartures(DEFAULT_STATION) } returns
             DepartureResult.Success(TEST_STATION, emptyList())
     }
@@ -85,7 +85,7 @@ class DeparturesViewModelLocationTest {
         advanceUntilIdle()
 
         val state = viewModel.uiState.value
-        // Die Suchleiste zeigt die gefundene Haltestelle.
+        // The search bar shows the found stop.
         assertEquals("Bern, Bundesplatz", state.station)
         assertNull(state.locationProblem)
         assertFalse(state.isLocating)
@@ -108,7 +108,7 @@ class DeparturesViewModelLocationTest {
         val state = viewModel.uiState.value
         assertEquals(LocationProblem.PermissionDenied, state.locationProblem)
         assertFalse(state.isLocating)
-        // Die bisherige Tafel bleibt stehen - kein leerer Screen.
+        // The previous board stays - no empty screen.
         assertEquals(DEFAULT_STATION, state.station)
     }
 

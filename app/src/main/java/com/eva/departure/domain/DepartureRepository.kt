@@ -3,10 +3,10 @@ package com.eva.departure.domain
 interface DepartureRepository {
 
     /**
-     * Lädt die nächsten Abfahrten einer Haltestelle.
+     * Loads the next departures of a stop.
      *
-     * Wirft nicht: Netzwerk- und Serverfehler kommen als
-     * [DepartureResult.Failure] zurück.
+     * Never throws: network and server errors come back as
+     * [DepartureResult.Failure].
      */
     suspend fun getDepartures(station: String): DepartureResult
 }

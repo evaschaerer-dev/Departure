@@ -18,13 +18,13 @@ import java.time.Instant
 import kotlin.coroutines.cancellation.CancellationException
 
 /**
- * Lädt Abfahrten von der API und hält die letzte Tafel jeder Haltestelle in
- * Room vor. Kommt die API nicht durch, antwortet der Zwischenspeicher.
+ * Loads departures from the API and keeps the last board of every stop in
+ * Room. If the API can't be reached, the cache answers.
  */
 class DepartureRepositoryImpl(
     private val api: TransportApi,
     private val cache: BoardCacheDao,
-    /** Injiziert, damit Tests "jetzt" festlegen können. */
+    /** Injected so that tests can fix "now". */
     private val clock: Clock = Clock.systemUTC(),
 ) : DepartureRepository {
 
@@ -37,11 +37,11 @@ class DepartureRepositoryImpl(
                 result
             }
 
-            // Die API hat geantwortet: Die Haltestelle gibt es nicht. Eine alte
-            // Tafel unter diesem Namen wäre hier irreführend.
+            // The API answered: the stop doesn't exist. An old board under
+            // this name would be misleading here.
             is DepartureResult.Failure if result.error == DataError.NotFound -> result
 
-            // Kein Netz oder Serverfehler: lieber alte Daten als gar keine.
+            // No network or server error: old data is better than none.
             is DepartureResult.Failure -> fromCache(station) ?: result
         }
     }
@@ -50,22 +50,22 @@ class DepartureRepositoryImpl(
         try {
             val response = api.getStationboard(station)
 
-            // Die API antwortet auch bei unbekannter Haltestelle mit HTTP 200,
-            // setzt dann aber `station` auf null. Eine bekannte Haltestelle ohne
-            // Abfahrten (nachts) liefert dagegen ein Objekt und eine leere Liste –
-            // das ist ein gültiges Ergebnis, kein Fehler.
+            // The API answers with HTTP 200 even for an unknown stop, but then
+            // sets `station` to null. A known stop without departures (at
+            // night), on the other hand, returns an object and an empty list –
+            // that is a valid result, not an error.
             when (val resolved = response.station?.toStation()) {
                 null -> DepartureResult.Failure(DataError.NotFound)
                 else -> DepartureResult.Success(resolved, response.toDepartures())
             }
         } catch (e: CancellationException) {
-            // Kein Fehler, sondern ein abgebrochener Screen: muss weitergereicht
-            // werden, sonst läuft die Coroutine-Absage ins Leere.
+            // Not an error but a cancelled screen: must be rethrown, otherwise
+            // the coroutine cancellation goes nowhere.
             throw e
         } catch (e: IOException) {
             DepartureResult.Failure(DataError.Network)
         } catch (e: Exception) {
-            // HttpException (Statuscode ausserhalb 2xx) und SerializationException.
+            // HttpException (status code outside 2xx) and SerializationException.
             DepartureResult.Failure(DataError.Unknown)
         }
 
@@ -82,15 +82,15 @@ class DepartureRepositoryImpl(
         )
     }
 
-    /** `null`, wenn für diese Eingabe nichts gespeichert ist. */
+    /** `null` if nothing is stored for this input. */
     private suspend fun fromCache(station: String): DepartureResult.Success? {
         val board = cache.findBoard(station.trim()) ?: return null
         val now = clock.instant()
 
         val departures = cache.departuresOf(board.stationId)
             .map { it.toDeparture() }
-            // Was schon weg ist, hilft niemandem. Massgebend ist die
-            // erwartete Zeit inklusive Verspätung, nicht der Fahrplan.
+            // What has already left helps nobody. What counts is the
+            // expected time including delay, not the timetable.
             .filter { !it.actualDeparture.isBefore(now) }
 
         return DepartureResult.Success(
@@ -101,7 +101,7 @@ class DepartureRepositoryImpl(
     }
 
     private companion object {
-        /** Ältere Tafeln haben ohnehin keine kommenden Abfahrten mehr. */
+        /** Older boards have no upcoming departures left anyway. */
         val MAX_CACHE_AGE: Duration = Duration.ofDays(1)
     }
 }

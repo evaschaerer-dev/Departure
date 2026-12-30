@@ -1,12 +1,12 @@
 package com.eva.departure.domain
 
 /**
- * Liefert den aktuellen Standort. Als Interface in der Domain, damit
- * ViewModel und Tests nichts von Google Play Services wissen müssen.
+ * Provides the current location. An interface in the domain, so that
+ * ViewModel and tests don't need to know anything about Google Play Services.
  */
 interface LocationProvider {
 
-    /** Wirft nicht; alle Fehlerfälle sind Teil von [LocationResult]. */
+    /** Never throws; all failure cases are part of [LocationResult]. */
     suspend fun currentLocation(): LocationResult
 }
 
@@ -17,9 +17,9 @@ sealed interface LocationResult {
         val longitude: Double,
     ) : LocationResult
 
-    /** Berechtigung nicht erteilt – die UI muss danach fragen. */
+    /** Permission not granted – the UI has to ask for it. */
     data object PermissionDenied : LocationResult
 
-    /** Berechtigung da, aber kein Fix: GPS aus, Emulator ohne Standort, Tunnel. */
+    /** Permission granted, but no fix: GPS off, emulator without location, tunnel. */
     data object Unavailable : LocationResult
 }

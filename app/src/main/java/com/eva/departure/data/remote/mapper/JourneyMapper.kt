@@ -7,11 +7,11 @@ import com.eva.departure.domain.JourneyStop
 import java.time.Instant
 
 /**
- * Baut aus einem Tafel-Eintrag die Fahrt mit allen Halten.
+ * Builds the trip with all its stops from a board entry.
  *
- * Linie, Ziel und Verkehrsmittel kommen aus [toDeparture], damit Tafel und
- * Detail dieselbe Linie zeigen. `null`, wenn der Eintrag schon dort verworfen
- * würde.
+ * Line, destination and mode of transport come from [toDeparture], so that
+ * board and detail show the same line. `null` if the entry would already be
+ * dropped there.
  */
 fun JourneyDto.toJourney(): Journey? {
     val departure = toDeparture() ?: return null
@@ -24,8 +24,8 @@ fun JourneyDto.toJourney(): Journey? {
 }
 
 /**
- * Halte ohne Haltestelle oder ganz ohne Zeit werden verworfen: Sie liessen
- * sich weder benennen noch einordnen.
+ * Stops without a station or without any time are dropped: they could
+ * neither be named nor placed.
  */
 private fun StopDto.toJourneyStop(): JourneyStop? {
     val station = station?.toStation() ?: return null

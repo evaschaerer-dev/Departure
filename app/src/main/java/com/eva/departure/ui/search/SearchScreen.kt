@@ -34,9 +34,9 @@ import com.eva.departure.ui.theme.DepartureTheme
 import org.koin.androidx.compose.koinViewModel
 
 /**
- * Zustandsbehaftete Hülle. Hier entscheidet sich auch, wann der Screen zugeht:
- * nach einer Wahl oder mit dem Zurück-Pfeil. Wohin es dann geht, weiss nur
- * AppNavigation ([onDone]).
+ * Stateful wrapper. This is also where it is decided when the screen closes:
+ * after a choice or via the back arrow. Where it goes from there only
+ * AppNavigation knows ([onDone]).
  */
 @Composable
 fun SearchScreen(
@@ -61,7 +61,7 @@ fun SearchScreen(
     )
 }
 
-/** Zustandslos und previewbar. */
+/** Stateless and previewable. */
 @Composable
 fun SearchContent(
     state: SearchUiState,
@@ -71,13 +71,13 @@ fun SearchContent(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    // remember: Derselbe FocusRequester über alle Recompositions hinweg.
-    // Ohne remember gäbe es bei jedem Tastendruck einen neuen, der mit dem
-    // Feld nichts mehr zu tun hat.
+    // remember: the same FocusRequester across all recompositions. Without
+    // remember, every keystroke would create a new one that has nothing to
+    // do with the field any more.
     val focusRequester = remember { FocusRequester() }
 
-    // Läuft einmal, sobald der Screen erscheint: Cursor ins Feld, Tastatur
-    // geht auf. Unit als Schlüssel heisst "hängt von nichts ab".
+    // Runs once as soon as the screen appears: cursor into the field, the
+    // keyboard opens. Unit as the key means "depends on nothing".
     LaunchedEffect(Unit) {
         focusRequester.requestFocus()
     }
@@ -102,10 +102,10 @@ fun SearchContent(
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 keyboardActions = KeyboardActions(onSearch = { onSubmit() }),
                 modifier = Modifier
-                    // Nimmt, was neben dem Pfeil übrig ist.
+                    // Takes whatever is left next to the arrow.
                     .weight(1f)
-                    // Der FocusRequester muss an einem Element hängen, das
-                    // Fokus annehmen kann – sonst stürzt requestFocus() ab.
+                    // The FocusRequester must be attached to an element that
+                    // can take focus – otherwise requestFocus() crashes.
                     .focusRequester(focusRequester),
             )
         }

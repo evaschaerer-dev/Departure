@@ -10,10 +10,10 @@ class StationSuggestionMapperTest {
     private val json = Json { ignoreUnknownKeys = true }
 
     /**
-     * Gekürzte, aber unveränderte Antwort von /v1/locations?query=Bundesplatz.
+     * Shortened but otherwise unchanged response from /v1/locations?query=Bundesplatz.
      *
-     * Wichtig an diesen Daten: Die API ordnet nach Relevanz (Luzern vor Bern),
-     * und am Ende steht eine Adresse ohne id.
+     * What matters about this data: the API orders by relevance (Luzern before
+     * Bern), and at the end there is an address without an id.
      */
     private val bundesplatzJson = """
         {"stations":[
@@ -41,7 +41,7 @@ class StationSuggestionMapperTest {
 
     @Test
     fun emptyResponseGivesEmptyList() {
-        // Echte Antwort für query=Zuer: kein Fehler, nur keine Treffer.
+        // Real response for query=Zuer: no error, just no results.
         val suggestions = json.decodeFromString<LocationsResponseDto>("""{"stations":[]}""")
             .toStationSuggestions()
 

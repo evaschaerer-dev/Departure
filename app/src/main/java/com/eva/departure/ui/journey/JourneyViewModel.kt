@@ -12,12 +12,12 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 /**
- * Lädt eine Fahrt mit allen Halten.
+ * Loads a trip with all its stops.
  *
- * Den [key] reicht Koin über `parametersOf(key)` herein (AppNavigation). Dank
- * `rememberViewModelStoreNavEntryDecorator` gehört jedes JourneyViewModel zu
- * genau einem Eintrag im Backstack: Wer zurückgeht, räumt es ab; wer eine
- * andere Fahrt öffnet, bekommt ein neues.
+ * Koin passes the [key] in via `parametersOf(key)` (AppNavigation). Thanks to
+ * `rememberViewModelStoreNavEntryDecorator`, each JourneyViewModel belongs to
+ * exactly one back stack entry: going back clears it; opening another trip
+ * creates a new one.
  */
 class JourneyViewModel(
     private val key: JourneyKey,
@@ -35,15 +35,15 @@ class JourneyViewModel(
         load()
     }
 
-    /** Die laufende Anfrage, damit ein zweites "Erneut versuchen" sie abbricht. */
+    /** The running request, so that a second "Retry" cancels it. */
     private var loadJob: Job? = null
 
     private fun load() {
-        // Zweimal schnell getippt: Ohne cancel liefen zwei Anfragen, und die
-        // langsamere überschriebe am Ende das Ergebnis der schnelleren.
+        // Tapped twice quickly: without cancel two requests would run, and
+        // the slower one would end up overwriting the result of the faster one.
         loadJob?.cancel()
         loadJob = viewModelScope.launch {
-            // Nach einem Fehler steht noch Error da – erst den Spinner zeigen.
+            // After an error, Error is still shown – show the spinner first.
             _uiState.value = JourneyUiState.Loading
 
             val result = journeyRepository.getJourney(
@@ -52,8 +52,8 @@ class JourneyViewModel(
                 scheduledDeparture = key.scheduledDeparture,
             )
 
-            // `when` als Ausdruck: Kommt in JourneyResult eine Variante dazu,
-            // meldet der Compiler hier einen Fehler, statt sie zu übergehen.
+            // `when` as an expression: if JourneyResult gets a new variant,
+            // the compiler reports an error here instead of skipping it.
             _uiState.value = when (result) {
                 is JourneyResult.Success -> JourneyUiState.Success(result.journey)
                 is JourneyResult.Failure -> JourneyUiState.Error(result.error)

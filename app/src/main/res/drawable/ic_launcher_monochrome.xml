@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Monochrome-Ebene fuer die themed icons ab Android 13. Gleiche Geometrie wie
-  ic_launcher_foreground, aber einfarbig: das System wertet nur den Alphakanal
-  aus und faerbt die Flaeche selbst ein. Die Farbe hier ist deshalb beliebig,
-  nur deckend muss sie sein.
+  Monochrome layer for themed icons from Android 13 on. Same geometry as
+  ic_launcher_foreground, but single-colored: the system only evaluates the
+  alpha channel and tints the area itself. The color here is therefore
+  arbitrary, it just has to be opaque.
 
-  Damit der Zug nicht als Klotz erscheint, bleiben Fenster und Raeder auch hier
-  echte Loecher (fillType evenOdd), und der Pin bleibt ein Ring.
+  So the train doesn't appear as a solid block, windows and wheels stay real
+  holes here too (fillType evenOdd), and the pin stays a ring.
 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"

@@ -27,7 +27,7 @@ class DepartureRepositoryImplTest {
     private val api: TransportApi = mockk()
     private val cache: BoardCacheDao = mockk(relaxUnitFun = true)
 
-    /** "Jetzt" im Test: 26.12.2026, 08:15 UTC. */
+    /** "Now" in the test: 26 Dec 2026, 08:15 UTC. */
     private val now = Instant.parse("2026-12-26T08:15:00Z")
     private val repository = DepartureRepositoryImpl(
         api = api,
@@ -55,7 +55,7 @@ class DepartureRepositoryImplTest {
 
     @Test
     fun returnsTheStationTheApiResolvedTo() = runTest {
-        // Echte Antwort für station=zurich: Die API löst auf "Zürich HB" auf.
+        // Real response for station=zurich: the API resolves it to "Zürich HB".
         coEvery { api.getStationboard("zurich", any()) } returns StationboardResponseDto(
             station = StationDto(id = "8503000", name = "Zürich HB"),
         )
@@ -95,7 +95,7 @@ class DepartureRepositoryImplTest {
 
     @Test
     fun unknownStationDoesNotFallBackToCache() = runTest {
-        // Die API hat geantwortet – eine alte Tafel wäre hier falsch.
+        // The API has answered – an old board would be wrong here.
         coEvery { api.getStationboard(any(), any()) } returns StationboardResponseDto(station = null)
         coEvery { cache.findBoard(any()) } returns bernBoard
 
@@ -107,7 +107,7 @@ class DepartureRepositoryImplTest {
 
     @Test
     fun stationWithoutIdIsNotFound() = runTest {
-        // Ohne id lässt sich die Haltestelle weder speichern noch zwischenspeichern.
+        // Without an id the stop can neither be saved nor cached.
         coEvery { api.getStationboard(any(), any()) } returns StationboardResponseDto(
             station = StationDto(id = null, name = "Irgendwo"),
         )
@@ -138,9 +138,9 @@ class DepartureRepositoryImplTest {
         coEvery { api.getStationboard(any(), any()) } throws IOException("offline")
         coEvery { cache.findBoard(any()) } returns bernBoard
         coEvery { cache.departuresOf(any()) } returns listOf(
-            // Fahrplan vor 10 Minuten, pünktlich → weg.
+            // Scheduled 10 minutes ago, on time → gone.
             cachedDeparture("gone", departsAt = now.minusSeconds(10 * 60)),
-            // Fahrplan vor 3 Minuten, aber 5 Minuten Verspätung → kommt noch.
+            // Scheduled 3 minutes ago, but 5 minutes late → still to come.
             cachedDeparture("late", departsAt = now.minusSeconds(3 * 60), delayMinutes = 5),
             cachedDeparture("next", departsAt = now.plusSeconds(60)),
         )

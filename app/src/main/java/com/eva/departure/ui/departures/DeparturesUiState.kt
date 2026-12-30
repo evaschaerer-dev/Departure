@@ -6,32 +6,32 @@ import com.eva.departure.domain.Station
 import java.time.Instant
 
 /**
- * Gesamter Zustand des Abfahrts-Screens – eine einzige Quelle der Wahrheit.
+ * Entire state of the departures screen – a single source of truth.
  *
- * Bewusst eine data class mit einem verschachtelten Sealed Interface statt
- * eines Sealed Interface für den ganzen Screen: Suchleiste, Favoriten und
- * Ortung müssen sichtbar bleiben, während darunter geladen wird oder ein
- * Fehler steht. Wären Loading/Success/Error der äusserste Typ, müsste jeder
- * davon `station`, `favorites` & Co. mitschleppen.
+ * Deliberately a data class with a nested sealed interface instead of one
+ * sealed interface for the whole screen: the search bar, favorites and
+ * location must stay visible while the board below is loading or shows an
+ * error. If Loading/Success/Error were the outermost type, each of them
+ * would have to carry `station`, `favorites` and the rest.
  */
 data class DeparturesUiState(
     /**
-     * Haltestelle, deren Tafel angezeigt wird – so, wie gewählt, bis die API
-     * sie aufgelöst hat ("bern" → "Bern"). Steht in der Suchleiste.
+     * Stop whose board is shown – as chosen, until the API has resolved it
+     * ("bern" → "Bern"). Shown in the search bar.
      */
     val station: String = DEFAULT_STATION,
-    /** True, solange der Standort ermittelt wird. */
+    /** True while the location is being determined. */
     val isLocating: Boolean = false,
-    /** Gesetzt, wenn die Ortung nicht geklappt hat; die UI zeigt einen Hinweis. */
+    /** Set when locating failed; the UI shows a hint. */
     val locationProblem: LocationProblem? = null,
     val content: Content = Content.Loading,
     /**
-     * True während Pull-to-Refresh. Bewusst getrennt von [Content.Loading]:
-     * Die alte Tafel bleibt stehen, nur der Indikator dreht sich.
+     * True during pull-to-refresh. Deliberately separate from [Content.Loading]:
+     * the old board stays in place, only the indicator spins.
      */
     val isRefreshing: Boolean = false,
     val favorites: List<Station> = emptyList(),
-    /** Von der API aufgelöste Haltestelle der angezeigten Tafel; null solange nichts geladen ist. */
+    /** Stop of the shown board as resolved by the API; null while nothing is loaded. */
     val currentStation: Station? = null,
 ) {
     val isFavorite: Boolean
@@ -42,10 +42,10 @@ data class DeparturesUiState(
         data object Loading : Content
 
         /**
-         * Leere Liste = Haltestelle existiert, hat gerade keine Abfahrten.
+         * Empty list = the stop exists but has no departures right now.
          *
-         * [cachedAt] ist `null` bei Live-Daten. Sonst stammt die Tafel aus dem
-         * Offline-Cache und die UI zeigt "Offline – Stand HH:mm".
+         * [cachedAt] is `null` for live data. Otherwise the board comes from
+         * the offline cache and the UI shows "Offline – as of HH:mm".
          */
         data class Success(
             val departures: List<Departure>,
@@ -56,16 +56,16 @@ data class DeparturesUiState(
     }
 }
 
-/** Warum die Ortung nicht zu einer Haltestelle geführt hat. */
+/** Why locating did not lead to a stop. */
 sealed interface LocationProblem {
 
-    /** Nutzer hat die Berechtigung nicht erteilt. */
+    /** The user did not grant the permission. */
     data object PermissionDenied : LocationProblem
 
-    /** Berechtigung da, aber kein Standort: GPS aus, Emulator, Tunnel. */
+    /** Permission granted, but no location: GPS off, emulator, tunnel. */
     data object NoLocation : LocationProblem
 
-    /** Standort da, aber keine Haltestelle in der Nähe oder Netzfehler. */
+    /** Location known, but no stop nearby or a network error. */
     data class NoStationFound(val error: DataError) : LocationProblem
 }
 

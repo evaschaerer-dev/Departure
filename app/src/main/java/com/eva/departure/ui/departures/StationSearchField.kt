@@ -24,9 +24,9 @@ import com.eva.departure.R
 import com.eva.departure.ui.theme.DepartureTheme
 
 /**
- * Sieht aus wie ein Suchfeld, ist aber ein Knopf: Antippen öffnet den
- * Suchscreen. Getippt wird erst dort – so hat die Tafel keine Tastatur und
- * keine Vorschlagsliste mehr, die sich über die Abfahrten legt.
+ * Looks like a search field but is a button: tapping opens the search
+ * screen. Typing only happens there – so the board has no keyboard and no
+ * suggestion list covering the departures any more.
  */
 @Composable
 fun StationSearchBar(
@@ -34,8 +34,8 @@ fun StationSearchBar(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    // Die Surface rundet die Ecken ab und schneidet den Inhalt zu – auch die
-    // Welle beim Antippen bleibt so innerhalb der Form.
+    // The Surface rounds the corners and clips the content – so the ripple
+    // on tap also stays within the shape.
     Surface(
         shape = MaterialTheme.shapes.extraLarge,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -45,8 +45,8 @@ fun StationSearchBar(
     ) {
         Row(
             modifier = Modifier
-                // onClickLabel: TalkBack sagt "Doppeltippen, um Haltestelle
-                // suchen" statt nur "Doppeltippen zum Aktivieren".
+                // onClickLabel: TalkBack says "Double-tap to search stop"
+                // instead of just "Double-tap to activate".
                 .clickable(
                     onClickLabel = stringResource(R.string.open_search),
                     role = Role.Button,
@@ -57,7 +57,7 @@ fun StationSearchBar(
         ) {
             Icon(
                 painter = painterResource(R.drawable.ic_search),
-                // Rein dekorativ: Was der Knopf tut, sagt das onClickLabel.
+                // Purely decorative: the onClickLabel says what the button does.
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -76,7 +76,7 @@ fun StationSearchBar(
     }
 }
 
-/** "Haltestelle in meiner Nähe", während der Ortung mit Spinner. */
+/** "Stop near me", with a spinner while locating. */
 @Composable
 fun UseLocationButton(
     isLocating: Boolean,
@@ -85,7 +85,7 @@ fun UseLocationButton(
 ) {
     TextButton(
         onClick = onClick,
-        // Doppelte Ortung verhindern, solange eine läuft.
+        // Prevent a second location request while one is running.
         enabled = !isLocating,
         modifier = modifier.padding(horizontal = 8.dp),
     ) {

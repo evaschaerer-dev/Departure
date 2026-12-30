@@ -22,17 +22,17 @@ import com.eva.departure.R
 import com.eva.departure.ui.theme.DepartureTheme
 
 /**
- * Dekorativer Kopfbereich mit Titel über dem Bild.
+ * Decorative header with the title over the image.
  *
- * Der Verlauf darüber ("Scrim") ist kein Zierrat: Ohne ihn hinge die
- * Lesbarkeit des Titels davon ab, welcher Bildausschnitt gerade zu sehen ist.
- * Mit dem Verlauf ist der untere Rand immer dunkel genug für weisse Schrift.
+ * The gradient on top ("scrim") is not decoration: without it, the title's
+ * legibility would depend on which part of the image is visible. With the
+ * gradient the bottom edge is always dark enough for white text.
  */
 @Composable
 fun DeparturesHeader(
     modifier: Modifier = Modifier,
-    // Standardwerte werden im Composable-Kontext ausgewertet, deshalb darf
-    // hier stringResource stehen.
+    // Default values are evaluated in the composable context, so
+    // stringResource is allowed here.
     title: String = stringResource(R.string.departures_title),
 ) {
     Box(
@@ -42,7 +42,7 @@ fun DeparturesHeader(
     ) {
         Image(
             painter = painterResource(R.drawable.hero_train),
-            // null = rein dekorativ, Screenreader überspringen es.
+            // null = purely decorative, screen readers skip it.
             contentDescription = null,
             contentScale = ContentScale.Crop,
             modifier = Modifier.matchParentSize(),

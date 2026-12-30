@@ -31,15 +31,15 @@ class DeparturesViewModel(
     private val favoritesRepository: FavoritesRepository,
     private val locationProvider: LocationProvider,
     /**
-     * Bringt die Haltestelle aus dem Suchscreen. In der App derselbe `single`
-     * wie im SearchViewModel (siehe viewModelModule); der Default dient nur
-     * den Tests, die nichts mit der Suche zu tun haben.
+     * Delivers the stop chosen in the search screen. In the app this is the
+     * same `single` as in SearchViewModel (see viewModelModule); the default
+     * only serves tests that have nothing to do with search.
      */
     private val stationSelection: StationSelection = StationSelection(),
     /**
-     * Woher "wie lange ist das her" kommt. In der App die monotone Systemuhr,
-     * im Test `testScheduler.timeSource` – dann läuft sie mit der virtuellen
-     * Zeit von `delay` und `advanceTimeBy` mit.
+     * Where "how long ago was that" comes from. In the app the monotonic
+     * system clock, in tests `testScheduler.timeSource` – then it follows the
+     * virtual time of `delay` and `advanceTimeBy`.
      */
     private val timeSource: TimeSource.WithComparableMarks = TimeSource.Monotonic,
 ) : ViewModel() {
@@ -51,7 +51,7 @@ class DeparturesViewModel(
 
     private var autoRefreshJob: Job? = null
 
-    /** Wann die angezeigte Tafel geladen wurde; `null`, solange keine da ist. */
+    /** When the shown board was loaded; `null` as long as there is none. */
     private var lastLoaded: ComparableTimeMark? = null
 
     init {
@@ -60,16 +60,16 @@ class DeparturesViewModel(
         observeStationSelection()
     }
 
-    /** Wie eine Wahl im Suchscreen: Tafel der Favoriten-Haltestelle laden. */
+    /** Like a choice in the search screen: load the board of the favorite stop. */
     fun onFavoriteClick(station: Station) = selectStation(station.name)
 
     /**
-     * Stern neben der Haltestelle. Die Favoritenliste im Zustand wird hier
-     * bewusst nicht angefasst: Sie kommt über [observeFavorites] zurück.
+     * Star next to the stop. The favorites list in the state is deliberately
+     * not touched here: it comes back via [observeFavorites].
      */
     fun onToggleFavorite() {
         val state = _uiState.value
-        // Ohne aufgelöste Haltestelle (lädt noch, Fehler) gibt es nichts zu speichern.
+        // Without a resolved stop (still loading, error) there is nothing to save.
         val station = state.currentStation ?: return
 
         viewModelScope.launch {
@@ -86,36 +86,36 @@ class DeparturesViewModel(
     }
 
     /**
-     * Pull-to-Refresh: dieselbe Haltestelle neu laden, ohne die Tafel durch
-     * einen Spinner zu ersetzen.
+     * Pull-to-refresh: reload the same stop without replacing the board
+     * with a spinner.
      */
     fun onRefresh() {
         load(station = stationToRefresh(), mode = LoadMode.PullToRefresh)
     }
 
     /**
-     * Vom Screen aufgerufen, sobald er sichtbar wird (`LifecycleStartEffect`).
+     * Called by the screen as soon as it becomes visible (`LifecycleStartEffect`).
      */
     fun startAutoRefresh() {
-        // onStart kann zweimal kommen, ohne onStop dazwischen – dann läuft die
-        // Schleife schon, und eine zweite würde die Anfragen verdoppeln.
+        // onStart can arrive twice without onStop in between – then the loop
+        // is already running, and a second one would double the requests.
         if (autoRefreshJob?.isActive == true) return
 
-        // launch startet eine Coroutine und gibt sofort ihren Job zurück. Über
-        // den Job lässt sie sich später abbrechen (stopAutoRefresh).
+        // launch starts a coroutine and returns its Job immediately. The Job
+        // lets us cancel it later (stopAutoRefresh).
         autoRefreshJob = viewModelScope.launch {
-            // Endlos ist hier gewollt: Die Schleife endet, wenn der Job
-            // abgebrochen wird. delay() und join() prüfen das und werfen dann
-            // eine CancellationException, die die Coroutine sauber beendet.
+            // Endless on purpose: the loop ends when the job is cancelled.
+            // delay() and join() check for that and then throw a
+            // CancellationException, which ends the coroutine cleanly.
             while (true) {
-                // Lädt gerade etwas (Start, Suche, Pull-to-Refresh), darauf
-                // warten statt es abzubrechen. Danach zählt die Wartezeit ab
-                // dessen Ende.
+                // Something is loading (start, search, pull-to-refresh): wait
+                // for it instead of cancelling it. The waiting time then counts
+                // from its end.
                 loadJob?.join()
                 delay(timeUntilNextRefresh())
 
-                // Während des Wartens eine andere Haltestelle gesucht? Dann
-                // nicht dazwischenfunken, sondern oben auf sie warten.
+                // Another stop searched while waiting? Then don't interfere,
+                // wait for it at the top instead.
                 if (loadJob?.isActive == true) continue
 
                 load(station = stationToRefresh(), mode = LoadMode.Silent)
@@ -123,10 +123,10 @@ class DeparturesViewModel(
         }
     }
 
-    /** Vom Screen aufgerufen, sobald er nicht mehr sichtbar ist. */
+    /** Called by the screen as soon as it is no longer visible. */
     fun stopAutoRefresh() {
-        // Bricht nur die Warteschleife ab. Eine gerade laufende Anfrage ist
-        // ein eigener Job (loadJob) und darf noch fertig werden.
+        // Only cancels the waiting loop. A request in flight is a separate
+        // job (loadJob) and may still finish.
         autoRefreshJob?.cancel()
         autoRefreshJob = null
     }
@@ -136,15 +136,15 @@ class DeparturesViewModel(
     }
 
     /**
-     * Ermittelt den Standort und lädt die Abfahrten der nächsten Haltestelle.
+     * Determines the location and loads the departures of the nearest stop.
      *
-     * Die Berechtigung holt die UI ein, bevor sie diese Funktion aufruft.
-     * [LocationProvider] prüft sie trotzdem nochmal und meldet
-     * [com.eva.departure.domain.LocationResult.PermissionDenied], falls sie fehlt.
+     * The UI requests the permission before calling this function.
+     * [LocationProvider] still checks it again and reports
+     * [com.eva.departure.domain.LocationResult.PermissionDenied] if it is missing.
      *
-     * Beide Schritte liefern einen Sealed Type. Das `when` darüber ergibt
-     * entweder ein [LocationProblem] oder `null` für "hat geklappt" – so wird
-     * `isLocating` an genau einer Stelle zurückgesetzt statt in jedem Zweig.
+     * Both steps return a sealed type. The `when` over them yields either a
+     * [LocationProblem] or `null` for "worked" – so `isLocating` is reset in
+     * exactly one place instead of in every branch.
      */
     fun useCurrentLocation() {
         viewModelScope.launch {
@@ -161,9 +161,9 @@ class DeparturesViewModel(
     }
 
     /**
-     * Läuft, solange das ViewModel lebt – also auch, während der Suchscreen
-     * darüber liegt. Wer dort eine Haltestelle wählt, findet beim Zurückkommen
-     * die Tafel schon geladen oder ladend vor.
+     * Runs as long as the ViewModel lives – also while the search screen is
+     * on top. Whoever picks a stop there finds the board already loaded or
+     * loading when coming back.
      */
     private fun observeStationSelection() {
         stationSelection.selections
@@ -171,16 +171,16 @@ class DeparturesViewModel(
             .launchIn(viewModelScope)
     }
 
-    /** Favorit angetippt oder im Suchscreen gewählt: Tafel dieser Haltestelle laden. */
+    /** Favorite tapped or chosen in the search screen: load the board of this stop. */
     private fun selectStation(stationName: String) {
         _uiState.update { it.copy(station = stationName, locationProblem = null) }
         load(stationName)
     }
 
     /**
-     * Room sendet bei jeder Änderung der Tabelle die komplette neue Liste.
-     * Hier wird sie nur in den Zustand übernommen – nach add/remove muss
-     * niemand etwas neu laden.
+     * Room emits the complete new list on every change of the table. Here it
+     * is only copied into the state – after add/remove nobody needs to
+     * reload anything.
      */
     private fun observeFavorites() {
         favoritesRepository.observeFavorites()
@@ -189,8 +189,8 @@ class DeparturesViewModel(
     }
 
     /**
-     * Kanonischer Name, falls eine Tafel da ist. Nach einem Fehler gibt es
-     * keine currentStation – dann die zuletzt gewählte Eingabe.
+     * Canonical name if a board is shown. After an error there is no
+     * currentStation – then the last chosen input.
      */
     private fun stationToRefresh(): String {
         val state = _uiState.value
@@ -198,15 +198,15 @@ class DeparturesViewModel(
     }
 
     /**
-     * Restliche Wartezeit bis zur nächsten Aktualisierung. Ist die Tafel schon
-     * älter als das Intervall (App war im Hintergrund), sofort.
+     * Remaining time until the next refresh. If the board is already older
+     * than the interval (app was in the background), immediately.
      */
     private fun timeUntilNextRefresh(): Duration {
         val elapsed = lastLoaded?.elapsedNow() ?: return AUTO_REFRESH_INTERVAL
         return (AUTO_REFRESH_INTERVAL - elapsed).coerceAtLeast(Duration.ZERO)
     }
 
-    /** Gibt `null` zurück, wenn eine Haltestelle gefunden und geladen wurde. */
+    /** Returns `null` if a stop was found and loaded. */
     private suspend fun loadNearestStation(
         location: LocationResult.Success,
     ): LocationProblem? {
@@ -220,8 +220,8 @@ class DeparturesViewModel(
 
             is StationResult.Success -> {
                 val name = result.station.name
-                // Schon vor dem Laden setzen: Die Suchleiste zeigt sofort die
-                // gefundene Haltestelle, nicht erst nach der Antwort.
+                // Set before loading: the search bar shows the found stop
+                // right away, not only after the response.
                 _uiState.update { it.copy(station = name) }
                 load(name)
                 null
@@ -230,21 +230,21 @@ class DeparturesViewModel(
     }
 
     /**
-     * @param mode Was während des Ladens zu sehen ist, siehe [LoadMode].
+     * @param mode What is visible while loading, see [LoadMode].
      *
-     * `isRefreshing` wird ohne `finally` zurückgesetzt: Abgebrochen wird ein
-     * Ladevorgang nur durch den nächsten `load()`, und der setzt den Wert
-     * selbst. Ein `finally` im alten Job liefe dagegen *nach* dem Start des
-     * neuen – zweimal kurz hintereinander gezogen, schaltete es den
-     * Indikator des zweiten Refresh aus, während der noch lädt.
+     * `isRefreshing` is reset without `finally`: a load is only cancelled by
+     * the next `load()`, and that one sets the value itself. A `finally` in
+     * the old job, on the other hand, would run *after* the new one started –
+     * pulled twice in quick succession, it would switch off the indicator of
+     * the second refresh while that one is still loading.
      */
     private fun load(station: String, mode: LoadMode = LoadMode.Initial) {
         loadJob?.cancel()
         loadJob = viewModelScope.launch {
             _uiState.update {
                 when (mode) {
-                    // currentStation zurücksetzen: Sonst zeigt der Stern während
-                    // des Ladens noch den Favoritenstatus der vorherigen Haltestelle.
+                    // Reset currentStation: otherwise the star would still show
+                    // the favorite status of the previous stop while loading.
                     LoadMode.Initial -> it.copy(
                         content = DeparturesUiState.Content.Loading,
                         currentStation = null,
@@ -253,21 +253,21 @@ class DeparturesViewModel(
 
                     LoadMode.PullToRefresh -> it.copy(isRefreshing = true)
 
-                    // Nichts anzeigen: Ein Spinner jede Minute würde stören.
+                    // Show nothing: a spinner every minute would be annoying.
                     LoadMode.Silent -> it
                 }
             }
 
             val result = departureRepository.getDepartures(station)
-            // Auch nach einem Fehler: Sonst wäre die Tafel für
-            // timeUntilNextRefresh() immer "zu alt", und die Schleife fragte
-            // ohne Pause wieder und wieder an.
+            // Also after an error: otherwise the board would always be "too
+            // old" for timeUntilNextRefresh(), and the loop would request
+            // again and again without a pause.
             lastLoaded = timeSource.markNow()
 
             _uiState.update {
                 when (result) {
-                    // station auf den kanonischen Namen setzen: Wer "bern"
-                    // eingibt, sieht über der Tafel "Bern".
+                    // Set station to the canonical name: whoever types "bern"
+                    // sees "Bern" above the board.
                     is DepartureResult.Success -> it.copy(
                         station = result.station.name,
                         currentStation = result.station,
@@ -278,9 +278,9 @@ class DeparturesViewModel(
                         isRefreshing = false,
                     )
 
-                    // Auch nach einem Refresh: Ohne Netz kommt ohnehin die
-                    // Tafel aus dem Cache (Success mit cachedAt). Hier landet
-                    // nur, was auch der Cache nicht beantworten kann.
+                    // Also after a refresh: without network the board comes
+                    // from the cache anyway (Success with cachedAt). Only what
+                    // the cache cannot answer either ends up here.
                     is DepartureResult.Failure -> it.copy(
                         content = DeparturesUiState.Content.Error(result.error),
                         currentStation = null,
@@ -292,18 +292,18 @@ class DeparturesViewModel(
     }
 
     /**
-     * Wie [load] die Tafel anzeigt, während sie lädt. Ein enum statt zweier
-     * Boolean: "Pull-to-Refresh und gleichzeitig still" kann es so gar nicht
-     * geben, und das `when` oben prüft der Compiler auf Vollständigkeit.
+     * How [load] shows the board while it is loading. An enum instead of two
+     * booleans: "pull-to-refresh and silent at the same time" cannot exist,
+     * and the compiler checks the `when` above for exhaustiveness.
      */
     private enum class LoadMode {
-        /** Neue Haltestelle: Spinner statt Tafel. */
+        /** New stop: spinner instead of the board. */
         Initial,
 
-        /** Gezogen: alte Tafel bleibt, Indikator dreht sich. */
+        /** Pulled: old board stays, indicator spins. */
         PullToRefresh,
 
-        /** Automatisch: alte Tafel bleibt, keine Anzeige. */
+        /** Automatic: old board stays, nothing shown. */
         Silent,
     }
 

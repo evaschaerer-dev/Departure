@@ -17,8 +17,8 @@ import java.time.Instant
 import java.time.ZoneOffset
 
 /**
- * Prüft nur das Mapping zwischen Domain und Entity. Ob Room die Daten
- * wirklich speichert und sortiert, testet `FavoriteDaoTest` auf dem Gerät.
+ * Only checks the mapping between domain and entity. Whether Room really
+ * stores and sorts the data is tested by `FavoriteDaoTest` on the device.
  */
 class FavoritesRepositoryImplTest {
 

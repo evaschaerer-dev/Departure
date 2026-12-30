@@ -1,9 +1,9 @@
 <resources>
     <!--
-      Franzoesisch. app_name fehlt hier absichtlich: ein Eigenname wird nicht
-      uebersetzt, Android faellt dafuer automatisch auf values/strings.xml
-      zurueck. Vor ? und ! steht im Franzoesischen ein schmales geschuetztes
-      Leerzeichen, hier als   geschrieben.
+      French. app_name is deliberately missing here: a proper name is not
+      translated, Android automatically falls back to values/strings.xml
+      for it. In French, ? and ! are preceded by a narrow no-break
+      space, written here as  .
     -->
 
     <string name="departures_title">Départs</string>
@@ -23,11 +23,11 @@
     <string name="error_unknown">Une erreur s’est produite.</string>
     <string name="retry">Réessayer</string>
 
-    <!-- Favoriten -->
+    <!-- Favorites -->
     <string name="favorite_toggle">Favori</string>
     <string name="favorites_label">Favoris</string>
 
-    <!-- Offline-Anzeige; %1$s = Uhrzeit HH:mm -->
+    <!-- Offline notice; %1$s = time HH:mm -->
     <string name="offline_since">Hors ligne – données de %1$s</string>
     <string name="platform_train">Voie %1$s</string>
     <string name="platform_bus_tram">Quai %1$s</string>

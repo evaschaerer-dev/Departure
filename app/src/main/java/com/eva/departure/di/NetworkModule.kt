@@ -12,7 +12,7 @@ import retrofit2.converter.kotlinx.serialization.asConverterFactory
 
 val networkModule = module {
 
-    // ignoreUnknownKeys: die API liefert mehr Felder als die DTOs abbilden.
+    // ignoreUnknownKeys: the API returns more fields than the DTOs map.
     single {
         Json {
             ignoreUnknownKeys = true

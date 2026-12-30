@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Material Icon "favorite" (gefüllt). Farbe setzt Icon() per Tint, der Wert hier ist egal. -->
+<!-- Material Icon "favorite" (filled). Icon() sets the color via tint, the value here doesn't matter. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"

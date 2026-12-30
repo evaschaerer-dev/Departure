@@ -1,10 +1,10 @@
 package com.eva.departure.domain
 
 /**
- * Eine Haltestelle in der Nähe eines Standorts.
+ * A stop near a location.
  *
- * [name] ist genau der Wert, den `/v1/stationboard?station=` erwartet –
- * damit lässt sich direkt die Abfahrtstafel laden.
+ * [name] is exactly the value `/v1/stationboard?station=` expects – so the
+ * departure board can be loaded with it directly.
  */
 data class NearbyStation(
     val id: String,

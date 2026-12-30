@@ -11,8 +11,8 @@ class StationSelectionTest {
 
     @Test
     fun deliversASelectionMadeBeforeAnyoneCollects() = runTest {
-        // So läuft es in der App nicht, aber nach dem Drehen sammelt das
-        // DeparturesViewModel kurz nicht – dann darf nichts verloren gehen.
+        // It doesn't run like this in the app, but after a rotation the
+        // DeparturesViewModel briefly isn't collecting – nothing may get lost then.
         selection.select("Bern")
 
         selection.selections.test {

@@ -6,10 +6,10 @@ import com.eva.departure.domain.NearbyStation
 import kotlin.math.roundToInt
 
 /**
- * Filtert die Adressen heraus und sortiert nach Entfernung.
+ * Filters out the addresses and sorts by distance.
  *
- * Die API liefert beides gemischt und nicht zuverlässig sortiert: Für den
- * Berner Bundesplatz steht die Adresse (34 m) vor der Haltestelle (8 m).
+ * The API returns both mixed and not reliably sorted: for Bern's Bundesplatz
+ * the address (34 m) comes before the stop (8 m).
  */
 fun LocationsResponseDto.toNearbyStations(): List<NearbyStation> =
     stations
@@ -17,7 +17,7 @@ fun LocationsResponseDto.toNearbyStations(): List<NearbyStation> =
         .sortedBy { it.distanceMeters }
 
 private fun LocationDto.toNearbyStation(): NearbyStation? {
-    // Adressen haben keine id - nur mit id laesst sich eine Abfahrtstafel laden.
+    // Addresses have no id – a departure board can only be loaded with an id.
     val id = id?.takeIf { it.isNotBlank() } ?: return null
     val name = name?.takeIf { it.isNotBlank() } ?: return null
 

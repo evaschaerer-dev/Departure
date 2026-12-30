@@ -22,9 +22,9 @@ class StationRepositoryImpl(
             val nearest = api.getLocations(latitude, longitude)
                 .toNearbyStations()
                 .firstOrNull()
-                // Die API sucht weltweit ohne Umkreisgrenze: Fuer Koordinaten
-                // in Kalifornien liefert sie Brest in der Bretagne, 8659 km
-                // entfernt. Das ist keine Haltestelle "in meiner Naehe".
+                // The API searches worldwide without a radius limit: for
+                // coordinates in California it returns Brest in Brittany,
+                // 8659 km away. That is not a stop "near me".
                 ?.takeIf { it.distanceMeters <= MAX_DISTANCE_METERS }
 
             if (nearest == null) {
@@ -47,8 +47,8 @@ class StationRepositoryImpl(
         return try {
             SuggestionsResult.Success(api.searchLocations(trimmed).toStationSuggestions())
         } catch (e: CancellationException) {
-            // Wichtig hier besonders: flatMapLatest bricht die alte Suche bei
-            // jedem Tastendruck ab. Ohne rethrow kaeme das als Fehler an.
+            // Especially important here: mapLatest cancels the previous search
+            // on every keystroke. Without the rethrow it would arrive as an error.
             throw e
         } catch (e: IOException) {
             SuggestionsResult.Failure(DataError.Network)
@@ -58,7 +58,7 @@ class StationRepositoryImpl(
     }
 
     private companion object {
-        /** Weiter als 2 km entfernt gilt nicht mehr als "in meiner Naehe". */
+        /** Further than 2 km away no longer counts as "near me". */
         const val MAX_DISTANCE_METERS = 2_000
     }
 }

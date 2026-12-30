@@ -13,7 +13,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** Gegen echtes SQLite: NOCASE, Transaktion und Aufräumen lassen sich nur so prüfen. */
+/** Against real SQLite: NOCASE, the transaction and cleanup can only be checked this way. */
 @RunWith(AndroidJUnit4::class)
 class BoardCacheDaoTest {
 
@@ -49,7 +49,7 @@ class BoardCacheDaoTest {
         transportMode = mode,
     )
 
-    /** Room speichert das enum als Text und muss es wieder zurückverwandeln. */
+    /** Room stores the enum as text and has to convert it back. */
     @Test
     fun keepsTheTransportMode() = runTest {
         dao.replaceBoard(

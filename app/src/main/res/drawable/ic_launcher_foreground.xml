@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Vordergrund-Ebene des Launcher-Icons, aus OEV-App-Logo.svg uebernommen.
+  Foreground layer of the launcher icon, taken from OEV-App-Logo.svg.
 
-  Das Original misst 1254x1254. Der Viewport ist auf 1881 vergroessert und die
-  Zeichnung um (1881-1254)/2 = 313,5 verschoben, damit das Motiv zentriert auf
-  72dp der 108dp-Flaeche liegt. Der Pin fuellt davon 82%, also rund 59dp und
-  bleibt damit innerhalb der von Google empfohlenen 66dp. Die Maske
-  des Launchers schneidet alles ausserhalb von 72dp weg.
+  The original measures 1254x1254. The viewport is enlarged to 1881 and the
+  drawing shifted by (1881-1254)/2 = 313.5, so the motif sits centered on
+  72dp of the 108dp area. The pin fills 82% of that, about 59dp, and so stays
+  within the 66dp recommended by Google. The launcher's mask cuts away
+  everything outside of 72dp.
 
-  Fenster und Raeder sind Loecher im weissen Zugkoerper (fillType evenOdd),
-  nicht dunkel uebermalte Flaechen. So bleibt diese Ebene unabhaengig von der
-  Hintergrundfarbe.
+  Windows and wheels are holes in the white train body (fillType evenOdd),
+  not areas painted over in dark. That keeps this layer independent of the
+  background color.
 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
@@ -22,19 +22,19 @@
         android:translateX="313.5"
         android:translateY="313.5">
 
-        <!-- Standort-Pin als Ring: aeussere Kontur minus innere Kreisflaeche -->
+        <!-- Location pin as a ring: outer contour minus inner circle -->
         <path
             android:fillColor="#13EFB5"
             android:fillType="evenOdd"
             android:pathData="M625,123 C857,123 1041,303 1041,539 C1041,738 919,893 653,1135 C637,1150 615,1150 599,1135 C333,893 204,738 204,539 C204,306 390,123 625,123 Z M625,215 C443,215 295,359 295,539 C295,734 436,894 625,1005 C814,894 951,734 951,539 C951,359 807,215 625,215 Z" />
 
-        <!-- Zugkoerper mit zwei Fenstern und zwei Raedern als Aussparung -->
+        <!-- Train body with two windows and two wheels cut out -->
         <path
             android:fillColor="#FFFFFF"
             android:fillType="evenOdd"
             android:pathData="M551,287 H704 C771,287 813,332 830,404 L871,579 C889,661 846,725 769,725 H480 C403,725 358,661 378,579 L420,404 C437,332 480,287 551,287 Z M493,383 H595 Q610,383 610,399 V529 Q610,544 595,544 H456 Q422,544 430,512 L457,415 Q466,383 493,383 Z M660,383 H757 Q784,383 793,415 L821,512 Q829,544 795,544 H660 Q646,544 646,529 V399 Q646,383 660,383 Z M452,640 a33,33 0 1,0 66,0 a33,33 0 1,0 -66,0 Z M730,640 a33,33 0 1,0 66,0 a33,33 0 1,0 -66,0 Z" />
 
-        <!-- Schienen -->
+        <!-- Rails -->
         <path
             android:fillColor="#FFFFFF"
             android:pathData="M503,706 L544,706 L443,892 L401,860 Q399,857 404,851 Z" />

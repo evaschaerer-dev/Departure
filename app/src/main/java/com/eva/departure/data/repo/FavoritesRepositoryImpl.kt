@@ -10,7 +10,7 @@ import java.time.Clock
 
 class FavoritesRepositoryImpl(
     private val dao: FavoriteDao,
-    /** Injiziert statt `System.currentTimeMillis()`, damit Tests die Zeit festlegen können. */
+    /** Injected instead of `System.currentTimeMillis()`, so that tests can fix the time. */
     private val clock: Clock = Clock.systemUTC(),
 ) : FavoritesRepository {
 

@@ -3,20 +3,20 @@ package com.eva.departure.domain
 import java.time.Instant
 
 /**
- * Ergebnis einer Abfrage von Abfahrten – entweder Daten oder ein [DataError].
+ * Result of a departure query – either data or a [DataError].
  *
- * Ersetzt `kotlin.Result`, weil dieses im Fehlerfall nur ein `Throwable`
- * transportieren kann. So bleibt der Fehler ein Wert und keine Exception.
+ * Replaces `kotlin.Result`, because that can only carry a `Throwable` in the
+ * failure case. This way the error stays a value and not an exception.
  */
 sealed interface DepartureResult {
 
     /**
-     * [station] ist die Haltestelle, zu der die API die Eingabe aufgelöst hat
-     * – mit id und kanonischem Namen. Wer "bern" sucht, bekommt "Bern".
+     * [station] is the stop the API resolved the input to – with id and
+     * canonical name. Searching for "bern" yields "Bern".
      *
-     * [cachedAt] ist `null` für frisch geladene Daten. Sonst kam die API
-     * nicht durch, und [departures] stammen aus dem Zwischenspeicher – von
-     * diesem Zeitpunkt, ohne die inzwischen abgefahrenen Verbindungen.
+     * [cachedAt] is `null` for freshly loaded data. Otherwise the API could
+     * not be reached, and [departures] come from the cache – from that point
+     * in time, without the connections that have left since.
      */
     data class Success(
         val station: Station,

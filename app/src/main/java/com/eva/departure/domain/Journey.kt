@@ -3,28 +3,28 @@ package com.eva.departure.domain
 import java.time.Instant
 
 /**
- * Eine Fahrt mit allen Halten ab der Haltestelle, an der sie gewählt wurde.
+ * A trip with all its stops from the stop where it was selected.
  */
 data class Journey(
-    /** z. B. "IC 1" – wie [Departure.line]. */
+    /** e.g. "IC 1" – like [Departure.line]. */
     val line: String,
     val destination: String,
     val mode: TransportMode,
-    /** In Fahrtrichtung; der erste Halt ist die Abfahrtshaltestelle. */
+    /** In direction of travel; the first stop is the departure stop. */
     val stops: List<JourneyStop>,
 )
 
 /**
- * Ein Halt der Fahrt. Am ersten Halt gibt es nur eine Abfahrt, am letzten nur
- * eine Ankunft, dazwischen beides.
+ * A stop of the trip. The first stop only has a departure, the last one only
+ * an arrival, the ones in between have both.
  */
 data class JourneyStop(
     val station: Station,
     val arrival: Instant?,
     val departure: Instant?,
-    /** Verspätung in Minuten; 0, wenn pünktlich oder keine Echtzeitdaten. */
+    /** Delay in minutes; 0 if on time or no real-time data. */
     val delayMinutes: Int = 0,
-    /** Die API liefert sie meist nur für den ersten Halt. */
+    /** The API usually only provides it for the first stop. */
     val platform: String? = null,
 )
 
@@ -33,8 +33,8 @@ sealed interface JourneyResult {
     data class Success(val journey: Journey) : JourneyResult
 
     /**
-     * [DataError.NotFound], wenn die Fahrt nicht (mehr) auf der Tafel steht,
-     * z. B. weil sie ausfällt.
+     * [DataError.NotFound] if the trip is not (or no longer) on the board,
+     * e.g. because it is cancelled.
      */
     data class Failure(val error: DataError) : JourneyResult
 }

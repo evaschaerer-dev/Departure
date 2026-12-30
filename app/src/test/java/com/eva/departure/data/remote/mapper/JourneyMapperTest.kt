@@ -14,8 +14,8 @@ class JourneyMapperTest {
     private val json = Json { ignoreUnknownKeys = true }
 
     /**
-     * Echte Antwort von /v1/stationboard?id=8507000&datetime=2026-12-26 21:31,
-     * IC 1 nach St. Gallen. passList auf drei der zehn Halte gekürzt.
+     * Real response from /v1/stationboard?id=8507000&datetime=2026-12-26 21:31,
+     * IC 1 to St. Gallen. passList shortened to three of the ten stops.
      */
     private val boardJson = """
         {"station":{"id":"8507000","name":"Bern"},

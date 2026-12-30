@@ -44,28 +44,28 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
 /**
- * Zustandsbehaftete Hülle. Hält selbst keinen Zustand mehr – alles kommt aus
- * dem ViewModel. Einzige Ausnahme ist der Berechtigungs-Launcher, denn
- * Berechtigungen sind an die Activity gebunden und gehören nicht ins ViewModel.
+ * Stateful wrapper. It holds no state of its own any more – everything comes
+ * from the ViewModel. The only exception is the permission launcher, because
+ * permissions are bound to the Activity and don't belong in the ViewModel.
  */
 @Composable
 fun DeparturesScreen(
     /**
-     * Abfahrt angetippt. Meldet die Haltestellen-id mit, denn das Detail lädt
-     * die Fahrt über die Tafel dieser Haltestelle neu. Der Screen kennt keine
-     * Navigation – was daraufhin passiert, entscheidet AppNavigation.
+     * Departure tapped. Also reports the stop id, because the detail reloads
+     * the trip via this stop's board. The screen knows nothing about
+     * navigation – what happens next is decided by AppNavigation.
      */
     onDepartureClick: (stationId: String, departure: Departure) -> Unit,
-    /** Suchleiste angetippt. Die Wahl kommt über StationSelection zurück. */
+    /** Search bar tapped. The choice comes back via StationSelection. */
     onSearchClick: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: DeparturesViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    // Der Block läuft bei ON_START, onStopOrDispose bei ON_STOP oder wenn das
-    // Composable verschwindet. Anders als LaunchedEffect hört das auf den
-    // Lifecycle: App im Hintergrund oder Bildschirm aus = keine Anfragen.
+    // The block runs on ON_START, onStopOrDispose on ON_STOP or when the
+    // composable leaves. Unlike LaunchedEffect this follows the lifecycle:
+    // app in the background or screen off = no requests.
     LifecycleStartEffect(viewModel) {
         viewModel.startAutoRefresh()
         onStopOrDispose { viewModel.stopAutoRefresh() }
@@ -74,8 +74,8 @@ fun DeparturesScreen(
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestMultiplePermissions(),
     ) { granted ->
-        // Seit Android 12 kann der Nutzer nur "ungefähr" erlauben. Für die
-        // nächste Haltestelle reicht uns auch das, also genügt eine der beiden.
+        // Since Android 12 the user can allow "approximate" only. That is
+        // good enough for the nearest stop, so either of the two will do.
         if (granted.values.any { it }) {
             viewModel.useCurrentLocation()
         }
@@ -110,8 +110,8 @@ fun DeparturesScreen(
             onFavoriteClick = viewModel::onFavoriteClick,
         )
 
-        // Nur mit aufgelöster Haltestelle: während des Ladens oder bei einem
-        // Fehler gäbe es nichts, was man als Favorit speichern könnte.
+        // Only with a resolved stop: while loading or after an error there
+        // would be nothing to save as a favorite.
         uiState.currentStation?.let { station ->
             CurrentStationRow(
                 station = station,
@@ -126,8 +126,8 @@ fun DeparturesScreen(
             isRefreshing = uiState.isRefreshing,
             onRefresh = viewModel::onRefresh,
             onDepartureClick = { departure ->
-                // Eine Tafel gibt es nur mit aufgelöster Haltestelle; ohne
-                // sie liesse sich die Fahrt nicht nachladen.
+                // A board only exists with a resolved stop; without it the
+                // trip could not be reloaded.
                 uiState.currentStation?.let { station ->
                     onDepartureClick(station.id, departure)
                 }
@@ -141,8 +141,8 @@ private fun LocationProblemBanner(
     problem: LocationProblem,
     modifier: Modifier = Modifier,
 ) {
-    // Das when liefert die Resource-ID, nicht den fertigen Text. Als Zuweisung
-    // geschrieben prüft der Compiler auf Vollständigkeit.
+    // The when returns the resource ID, not the finished text. Written as an
+    // assignment, the compiler checks it for exhaustiveness.
     @StringRes val messageRes = when (problem) {
         LocationProblem.PermissionDenied -> R.string.location_permission_denied
         LocationProblem.NoLocation -> R.string.location_unavailable
@@ -158,7 +158,7 @@ private fun LocationProblemBanner(
 }
 
 /**
- * Hinweis "Offline – Stand 08:15", wenn die Tafel aus dem Cache stammt.
+ * Hint "Offline – as of 08:15" when the board comes from the cache.
  */
 @Composable
 private fun OfflineBanner(
@@ -169,19 +169,19 @@ private fun OfflineBanner(
     Text(
         text = stringResource(R.string.offline_since, time),
         style = MaterialTheme.typography.bodyMedium,
-        // Nicht `error` wie beim Standort-Hinweis: Offline ist kein Fehler,
-        // die Tafel ist ja da – nur nicht ganz frisch.
+        // Not `error` like the location hint: offline is not an error, the
+        // board is there – just not quite fresh.
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = modifier.padding(horizontal = 16.dp, vertical = 4.dp),
     )
 }
 
 /**
- * Zustandslos: bekommt alles als Parameter, meldet Ereignisse als Lambda zurück.
- * Dadurch in Previews und Tests ohne ViewModel verwendbar.
+ * Stateless: gets everything as parameters, reports events back as lambdas.
+ * That makes it usable in previews and tests without a ViewModel.
  *
- * Pull-to-Refresh nur bei einer Tafel: Bei Loading läuft der Spinner schon,
- * und der Fehler hat seinen eigenen Wiederholen-Button.
+ * Pull-to-refresh only with a board: during Loading the spinner is already
+ * running, and the error has its own retry button.
  */
 @Composable
 fun DeparturesContent(
@@ -200,37 +200,38 @@ fun DeparturesContent(
             CircularProgressIndicator()
         }
 
-        // Hinweis auch bei leerer Liste: Dann erklärt er, warum nichts da ist
-        // (alles im Cache ist inzwischen abgefahren).
+        // The hint also shows with an empty list: then it explains why
+        // nothing is there (everything in the cache has departed by now).
         is DeparturesUiState.Content.Success -> PullToRefreshBox(
             isRefreshing = isRefreshing,
             onRefresh = onRefresh,
             modifier = modifier.fillMaxSize(),
         ) {
-            // Innen `Modifier`, nicht `modifier`: Der Parameter von aussen gilt
-            // schon für die PullToRefreshBox, sonst wirkte z. B. ein Padding doppelt.
+            // `Modifier` inside, not `modifier`: the parameter from outside
+            // already applies to the PullToRefreshBox, otherwise e.g. a padding
+            // would take effect twice.
             Column(modifier = Modifier.fillMaxSize()) {
                 content.cachedAt?.let { OfflineBanner(it) }
 
-                // Auch die leere Tafel ist eine LazyColumn: Die Ziehgeste kommt
-                // nur bei scrollbarem Inhalt an, und gerade bei einer leeren
-                // Offline-Tafel will man neu laden. verticalScroll an einer Box
-                // ginge auch, gibt ihr aber unendliche Höhe – der Text stünde
-                // dann oben statt in der Mitte.
+                // The empty board is a LazyColumn too: the pull gesture only
+                // arrives with scrollable content, and an empty offline board
+                // is exactly when you want to reload. verticalScroll on a Box
+                // would work as well, but gives it infinite height – the text
+                // would then sit at the top instead of the middle.
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
-                    // contentPadding statt padding am Modifier: Der Abstand liegt
-                    // innen, beim Scrollen laufen die Karten bis an den Rand,
-                    // und die letzte Karte endet nicht an der Bildschirmkante.
-                    // Bei leerer Tafel ohne Abstand, sonst wäre das Element mit
-                    // fillParentMaxSize höher als der Platz und liesse sich ein
-                    // Stück scrollen.
+                    // contentPadding instead of padding on the modifier: the
+                    // spacing is inside, cards scroll up to the edge, and the
+                    // last card doesn't end at the screen edge.
+                    // No padding for an empty board, otherwise the item with
+                    // fillParentMaxSize would be taller than the available
+                    // space and could be scrolled a little.
                     contentPadding = if (content.departures.isEmpty()) {
                         PaddingValues()
                     } else {
                         PaddingValues(horizontal = 16.dp, vertical = 8.dp)
                     },
-                    // Abstand zwischen den Karten; kein Spacer pro Element nötig.
+                    // Spacing between the cards; no Spacer per item needed.
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     if (content.departures.isEmpty()) {
@@ -240,8 +241,8 @@ fun DeparturesContent(
                             }
                         }
                     } else {
-                        // key sorgt dafür, dass Compose Zeilen wiedererkennt,
-                        // wenn oben eine Abfahrt wegfällt.
+                        // key lets Compose recognize rows when a departure
+                        // drops off at the top.
                         items(items = content.departures, key = { it.id }) { departure ->
                             DepartureRow(
                                 departure = departure,
@@ -273,8 +274,8 @@ private fun DeparturesError(
         DataError.Unknown -> R.string.error_unknown
     }
 
-    // Bei NotFound wäre ein Wiederholen-Button sinnlos: Derselbe Name liefert
-    // wieder dasselbe Ergebnis. Hier hilft nur eine andere Eingabe.
+    // For NotFound a retry button would be pointless: the same name yields
+    // the same result again. Only a different input helps here.
     val canRetry = error != DataError.NotFound
 
     Column(
@@ -300,9 +301,9 @@ private fun DeparturesError(
 }
 
 /**
- * Eine Abfahrt als Karte. Die Karte hebt sich farblich vom Hintergrund ab
- * (`surfaceContainerHighest`), so sind die Einträge ohne Trennlinien
- * unterscheidbar.
+ * One departure as a card. The card stands out from the background in color
+ * (`surfaceContainerHighest`), so the entries are distinguishable without
+ * dividers.
  */
 @Composable
 fun DepartureRow(
@@ -310,10 +311,10 @@ fun DepartureRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    // modifier an die Karte, das Padding an die Row darin: Sonst läge der
-    // Abstand ausserhalb der Karte, und der Inhalt klebte am Kartenrand.
-    // Card mit onClick statt Modifier.clickable: Dann stimmen Ripple, Form
-    // und die Rolle "Button" für TalkBack von selbst.
+    // modifier on the card, padding on the Row inside: otherwise the spacing
+    // would be outside the card and the content would stick to its edge.
+    // Card with onClick instead of Modifier.clickable: then ripple, shape and
+    // the "Button" role for TalkBack are right automatically.
     Card(onClick = onClick, modifier = modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
@@ -332,7 +333,7 @@ fun DepartureRow(
                     text = departure.destination,
                     style = MaterialTheme.typography.bodyLarge,
                 )
-                // Nur anzeigen, wenn die API eine Abfahrtsstelle liefert.
+                // Only shown when the API provides a departure point.
                 departure.platform?.let { platform ->
                     Text(
                         text = stringResource(platformLabelRes(departure.mode), platform),
@@ -359,7 +360,7 @@ fun DepartureRow(
     }
 }
 
-/** Zug am Gleis, Bus und Tram an der Kante, Schiff am Steg. */
+/** Train at a platform, bus and tram at a bay, ship at a pier. */
 @StringRes
 internal fun platformLabelRes(mode: TransportMode): Int = when (mode) {
     TransportMode.Train -> R.string.platform_train
@@ -368,19 +369,19 @@ internal fun platformLabelRes(mode: TransportMode): Int = when (mode) {
 }
 
 /**
- * Einmal gebaut und wiederverwendet - ein Formatter ist teuer zu erzeugen.
- * `withZone` ist nötig, weil ein Instant keine Zeitzone hat: ohne das wirft
- * `format` eine UnsupportedTemporalTypeException.
+ * Built once and reused - a formatter is expensive to create.
+ * `withZone` is required because an Instant has no time zone: without it,
+ * `format` throws an UnsupportedTemporalTypeException.
  *
- * Bewusst fest auf HH:mm und nicht ofLocalizedTime: Schweizer Fahrpläne sind
- * in allen drei Sprachregionen 24-Stunden-Zeiten.
+ * Deliberately fixed to HH:mm and not ofLocalizedTime: Swiss timetables use
+ * 24-hour times in all three language regions.
  */
 internal val timeFormatter: DateTimeFormatter =
     DateTimeFormatter.ofPattern("HH:mm").withZone(ZoneId.systemDefault())
 
 // --- Previews -----------------------------------------------------------
-// Previews laufen ohne App und ohne Koin, deshalb immer die zustandslosen
-// Composables mit erfundenen Daten aufrufen, nie DeparturesScreen.
+// Previews run without the app and without Koin, so always call the
+// stateless composables with made-up data, never DeparturesScreen.
 
 private val sampleDepartures = listOf(
     Departure(
@@ -422,7 +423,7 @@ private fun DeparturesContentSuccessPreview() {
     }
 }
 
-/** Tafel bleibt stehen, darüber dreht der Indikator. */
+/** Board stays in place, the indicator spins on top. */
 @Preview(showBackground = true)
 @Composable
 private fun DeparturesContentRefreshingPreview() {
@@ -437,7 +438,7 @@ private fun DeparturesContentRefreshingPreview() {
     }
 }
 
-/** Offline-Hinweis über der Tafel aus dem Cache. */
+/** Offline hint above the board from the cache. */
 @Preview(showBackground = true)
 @Composable
 private fun DeparturesContentOfflinePreview() {
@@ -455,7 +456,7 @@ private fun DeparturesContentOfflinePreview() {
     }
 }
 
-/** Offline und alles im Cache schon abgefahren. */
+/** Offline and everything in the cache has already departed. */
 @Preview(showBackground = true)
 @Composable
 private fun DeparturesContentOfflineEmptyPreview() {

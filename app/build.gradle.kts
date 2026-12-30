@@ -7,9 +7,9 @@ plugins {
 }
 
 room3 {
-    // Room schreibt das Schema jeder Datenbankversion als JSON hierhin.
-    // Die Dateien gehoeren ins Repo: Ohne sie lassen sich spaetere
-    // Migrationen weder automatisch erzeugen noch testen.
+    // Room writes the schema of every database version here as JSON.
+    // The files belong in the repo: without them, later migrations can
+    // neither be generated automatically nor tested.
     schemaDirectory("$projectDir/schemas")
 }
 
@@ -47,10 +47,10 @@ android {
     }
 
     androidResources {
-        // Erzeugt locales_config.xml aus den vorhandenen values-*-Ordnern.
-        // Darueber kann der Nutzer ab Android 13 in den Systemeinstellungen
-        // eine Sprache nur fuer diese App waehlen. Die Sprache von values/
-        // steht in res/resources.properties.
+        // Generates locales_config.xml from the existing values-* folders.
+        // It lets users pick a language for this app only in the system
+        // settings from Android 13 on. The language of values/ is set in
+        // res/resources.properties.
         generateLocaleConfig = true
     }
 }
@@ -67,8 +67,8 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.navigation3.runtime)
     implementation(libs.androidx.navigation3.ui)
-    // Gibt jedem Eintrag im Backstack einen eigenen ViewModelStore: Jede
-    // geöffnete Fahrt bekommt ihr eigenes JourneyViewModel.
+    // Gives every back stack entry its own ViewModelStore: every opened
+    // trip gets its own JourneyViewModel.
     implementation(libs.androidx.lifecycle.viewmodel.navigation3)
     implementation(libs.retrofit)
     implementation(libs.retrofit.converter.kotlinx.serialization)

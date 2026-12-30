@@ -3,24 +3,24 @@ package com.eva.departure.domain
 interface StationRepository {
 
     /**
-     * Sucht die nächstgelegene Haltestelle zu den Koordinaten.
+     * Finds the stop closest to the coordinates.
      *
-     * Wirft nicht: Fehler kommen als [StationResult.Failure] zurück.
-     * Gibt [DataError.NotFound] zurück, wenn in der Nähe keine Haltestelle liegt.
+     * Never throws: errors come back as [StationResult.Failure].
+     * Returns [DataError.NotFound] if there is no stop nearby.
      */
     suspend fun findNearestStation(latitude: Double, longitude: Double): StationResult
 
     /**
-     * Sucht Haltestellen, deren Name zu [query] passt – für Vorschläge während
-     * der Eingabe. Reihenfolge wie von der API (nach Relevanz, nicht alphabetisch).
+     * Finds stops whose name matches [query] – for suggestions while typing.
+     * Order as returned by the API (by relevance, not alphabetical).
      *
-     * Wirft nicht. Kein Treffer ist kein Fehler, sondern eine leere Liste.
-     * Für eine leere Eingabe wird gar nicht erst angefragt.
+     * Never throws. No match is not an error but an empty list.
+     * For empty input no request is made at all.
      */
     suspend fun searchStations(query: String): SuggestionsResult
 }
 
-/** Ergebnis der Umkreissuche – entweder eine Haltestelle oder ein [DataError]. */
+/** Result of the nearby search – either a stop or a [DataError]. */
 sealed interface StationResult {
 
     data class Success(val station: NearbyStation) : StationResult
@@ -28,7 +28,7 @@ sealed interface StationResult {
     data class Failure(val error: DataError) : StationResult
 }
 
-/** Ergebnis der Textsuche – Vorschläge (evtl. leer) oder ein [DataError]. */
+/** Result of the text search – suggestions (possibly empty) or a [DataError]. */
 sealed interface SuggestionsResult {
 
     data class Success(val suggestions: List<StationSuggestion>) : SuggestionsResult

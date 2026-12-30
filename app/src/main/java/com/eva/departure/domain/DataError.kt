@@ -1,20 +1,20 @@
 package com.eva.departure.domain
 
 /**
- * Fehlerfälle beim Laden von Abfahrten.
+ * Error cases when loading departures.
  *
- * Bewusst ohne Retrofit-Bezug: `IOException` und `HttpException` werden im
- * Repository hierhin übersetzt, damit ViewModel und UI nichts vom
- * Netzwerk-Stack wissen müssen.
+ * Deliberately free of Retrofit: `IOException` and `HttpException` are
+ * translated into these in the repository, so ViewModel and UI don't need to
+ * know anything about the network stack.
  */
 sealed interface DataError {
 
-    /** Kein Netz, Timeout oder Server nicht erreichbar. */
+    /** No network, timeout or server unreachable. */
     data object Network : DataError
 
-    /** Haltestelle unbekannt oder ohne Abfahrtstafel. */
+    /** Unknown stop or stop without a departure board. */
     data object NotFound : DataError
 
-    /** Alles Übrige: unerwarteter Statuscode, unlesbare Antwort. */
+    /** Everything else: unexpected status code, unreadable response. */
     data object Unknown : DataError
 }

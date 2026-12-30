@@ -21,11 +21,11 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
 /**
- * UI-Test des zustandslosen [DeparturesContent]: Was zeigt die Tafel, wenn sie
- * live bzw. aus dem Cache kommt?
+ * UI test of the stateless [DeparturesContent]: what does the board show when
+ * it comes live or from the cache?
  *
- * Die erwarteten Texte kommen aus den Ressourcen statt als Literal – so läuft
- * der Test in jeder Gerätesprache.
+ * The expected texts come from the resources instead of literals – so the
+ * test runs in any device language.
  */
 @RunWith(AndroidJUnit4::class)
 class DeparturesContentTest {
@@ -37,7 +37,7 @@ class DeparturesContentTest {
 
     private val cachedAt = Instant.parse("2026-12-26T07:55:00Z")
 
-    /** Wie in der App: HH:mm in der Zeitzone des Geräts. */
+    /** As in the app: HH:mm in the device's time zone. */
     private val expectedOfflineText = context.getString(
         R.string.offline_since,
         DateTimeFormatter.ofPattern("HH:mm").withZone(ZoneId.systemDefault()).format(cachedAt),
@@ -72,7 +72,7 @@ class DeparturesContentTest {
         show(DeparturesUiState.Content.Success(listOf(departure), cachedAt = cachedAt))
 
         composeRule.onNodeWithText(expectedOfflineText).assertIsDisplayed()
-        // Der Hinweis darf die Tafel nicht verdrängen.
+        // The hint must not push the board away.
         composeRule.onNodeWithText("Thun").assertIsDisplayed()
     }
 
@@ -113,14 +113,14 @@ class DeparturesContentTest {
         var refreshes = 0
         show(DeparturesUiState.Content.Success(listOf(departure)), onRefresh = { refreshes++ })
 
-        // Über den ganzen Inhalt wischen: swipeDown() bleibt in den Grenzen des
-        // Knotens, und eine Textzeile ist kürzer als die Auslöseschwelle (80 dp).
+        // Swipe over the whole content: swipeDown() stays within the node's
+        // bounds, and a text line is shorter than the trigger threshold (80 dp).
         composeRule.onRoot().performTouchInput { swipeDown() }
 
         assertEquals(1, refreshes)
     }
 
-    /** Die leere Tafel ist nur ziehbar, wenn sie scrollt – deshalb eigener Test. */
+    /** The empty board can only be pulled if it scrolls – hence a separate test. */
     @Test
     fun swipingDownOnAnEmptyBoardRefreshes() {
         var refreshes = 0

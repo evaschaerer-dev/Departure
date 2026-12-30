@@ -71,7 +71,7 @@ class JourneyViewModelTest {
             cancelAndIgnoreRemainingEvents()
         }
 
-        // Alle drei Teile des Keys müssen beim Repository ankommen.
+        // All three parts of the key must reach the repository.
         coVerify {
             repository.getJourney("8507000", "000735", Instant.ofEpochSecond(1798317060))
         }

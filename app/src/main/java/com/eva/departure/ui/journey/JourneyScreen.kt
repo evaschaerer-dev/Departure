@@ -55,7 +55,7 @@ import com.eva.departure.ui.theme.TrainLine
 import com.eva.departure.ui.theme.TramLine
 import java.time.Instant
 
-/** Zustandsbehaftete Hülle: holt den Zustand, reicht Ereignisse weiter. */
+/** Stateful wrapper: collects the state, passes events on. */
 @Composable
 fun JourneyScreen(
     viewModel: JourneyViewModel,
@@ -72,7 +72,7 @@ fun JourneyScreen(
     )
 }
 
-/** Zustandslos und previewbar. */
+/** Stateless and previewable. */
 @Composable
 fun JourneyContent(
     state: JourneyUiState,
@@ -82,8 +82,8 @@ fun JourneyContent(
 ) {
     Column(modifier = modifier.fillMaxSize()) {
         JourneyHeader(
-            // Smart Cast: Nach dem `is` weiss Kotlin, dass state ein Success
-            // ist. Während Laden und Fehler gibt es noch keine Fahrt → null.
+            // Safe cast: `as?` yields the Success or null. While loading and
+            // on errors there is no trip yet → null.
             journey = (state as? JourneyUiState.Success)?.journey,
             onBack = onBack,
         )
@@ -95,17 +95,17 @@ fun JourneyContent(
 
             is JourneyUiState.Success -> LazyColumn {
                 val stops = state.journey.stops
-                // itemsIndexed statt items: Die Linie braucht die Position,
-                // weil sie am ersten Halt erst beginnt und am letzten endet.
+                // itemsIndexed instead of items: the line needs the position,
+                // because it only starts at the first stop and ends at the last.
                 itemsIndexed(
                     items = stops,
-                    // Nur die id reicht nicht: Eine Ringlinie hält zweimal an
-                    // derselben Haltestelle, doppelte Keys lassen die App abstürzen.
+                    // The id alone isn't enough: a circular line stops twice at
+                    // the same stop, and duplicate keys crash the app.
                     key = { _, stop -> "${stop.station.id}@${stop.departure ?: stop.arrival}" },
                 ) { index, stop ->
                     JourneyStopRow(
                         stop = stop,
-                        // Das Verkehrsmittel kennt die Fahrt, nicht der einzelne Halt.
+                        // The trip knows the mode of transport, not the single stop.
                         mode = state.journey.mode,
                         isFirst = index == 0,
                         isLast = index == stops.lastIndex,
@@ -119,9 +119,9 @@ fun JourneyContent(
 }
 
 /**
- * Kopf mit Zurück-Pfeil, Linie und Ziel. Hebt sich durch eine eigene Fläche
- * und das farbige Linien-Badge vom Rest ab. Ohne [journey] (Laden, Fehler)
- * steht nur der Pfeil da – zurück muss man immer können.
+ * Header with back arrow, line and destination. Stands out from the rest
+ * through its own surface and the colored line badge. Without [journey]
+ * (loading, error) only the arrow is shown – going back must always work.
  */
 @Composable
 private fun JourneyHeader(
@@ -129,8 +129,8 @@ private fun JourneyHeader(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    // Surface statt Row mit background: Sie setzt auch die passende
-    // Inhaltsfarbe (onSurface …) für Icon und Text darin.
+    // Surface instead of a Row with background: it also sets the matching
+    // content color (onSurface …) for the icon and text inside.
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainer,
         modifier = modifier.fillMaxWidth(),
@@ -142,7 +142,7 @@ private fun JourneyHeader(
             IconButton(onClick = onBack) {
                 Icon(
                     painter = painterResource(R.drawable.ic_arrow_back),
-                    // Ohne Beschreibung liest TalkBack nur "Schaltfläche".
+                    // Without a description TalkBack only reads "Button".
                     contentDescription = stringResource(R.string.navigate_back),
                 )
             }
@@ -158,7 +158,7 @@ private fun JourneyHeader(
     }
 }
 
-/** Liniennummer wie auf dem Perronanzeiger: farbiges Kästchen, fette Schrift. */
+/** Line number like on the platform display: colored box, bold text. */
 @Composable
 private fun LineBadge(
     line: String,
@@ -169,8 +169,8 @@ private fun LineBadge(
         text = line,
         style = MaterialTheme.typography.titleMedium,
         fontWeight = FontWeight.Bold,
-        // Helle Farben (Bus-Gelb) brauchen dunkle Schrift, dunkle helle.
-        // luminance() ist die wahrgenommene Helligkeit von 0 (schwarz) bis 1.
+        // Light colors (bus yellow) need dark text, dark ones light text.
+        // luminance() is the perceived brightness from 0 (black) to 1.
         color = if (color.luminance() > 0.4f) Color.Black else Color.White,
         modifier = modifier
             .background(color = color, shape = RoundedCornerShape(4.dp))
@@ -179,8 +179,8 @@ private fun LineBadge(
 }
 
 /**
- * Ein Halt: Zeit und Verspätung links, dann Linie mit Punkt, Haltestelle,
- * Gleis rechts.
+ * One stop: time and delay on the left, then line with dot, stop name,
+ * platform on the right.
  */
 @Composable
 private fun JourneyStopRow(
@@ -193,23 +193,23 @@ private fun JourneyStopRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            // Ohne das wüsste fillMaxHeight() im StopMarker nicht, wie hoch
-            // "voll" ist: Die Zeile nimmt die Höhe ihres höchsten Kindes an.
+            // Without this, fillMaxHeight() in StopMarker wouldn't know how
+            // tall "full" is: the row takes the height of its tallest child.
             .height(IntrinsicSize.Min)
-            // Kein vertikales Padding hier, sonst hätte die Linie zwischen
-            // zwei Zeilen eine Lücke. Es sitzt unten an der Zeit-Spalte.
+            // No vertical padding here, otherwise the line would have a gap
+            // between two rows. It sits on the time column below.
             .padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        // Feste Breite, damit die Haltestellennamen untereinander bündig sind.
+        // Fixed width so the stop names line up below each other.
         Column(
             modifier = Modifier
                 .width(56.dp)
                 .padding(vertical = 8.dp),
         ) {
-            // Am ersten Halt gibt es nur departure, am letzten nur arrival.
-            // Der Mapper verwirft Halte ganz ohne Zeit, darum kann ?.let hier
-            // höchstens nichts anzeigen, aber nie abstürzen.
+            // The first stop only has departure, the last only arrival.
+            // The mapper drops stops without any time, so ?.let here can at
+            // worst show nothing, but never crash.
             (stop.departure ?: stop.arrival)?.let { time ->
                 Text(
                     text = timeFormatter.format(time),
@@ -235,7 +235,7 @@ private fun JourneyStopRow(
                 .padding(start = 8.dp),
         )
 
-        // Die API liefert das Gleis meist nur für den ersten Halt.
+        // The API usually provides the platform only for the first stop.
         stop.platform?.let { platform ->
             Text(
                 text = stringResource(platformLabelRes(mode), platform),
@@ -247,12 +247,13 @@ private fun JourneyStopRow(
 }
 
 /**
- * Senkrechte Linie mit einem Punkt in der Mitte. Untereinander gesetzt ergeben
- * die Marker eine durchgehende Linie durch alle Halte.
+ * Vertical line with a dot in the middle. Stacked on top of each other, the
+ * markers form a continuous line through all stops.
  *
- * Am ersten Halt beginnt die Linie erst beim Punkt, am letzten endet sie dort –
- * sonst ragte sie oben und unten ins Leere. Start und Ziel sind volle Punkte,
- * Zwischenhalte Ringe, wie auf einem Liniennetzplan.
+ * At the first stop the line only starts at the dot, at the last it ends
+ * there – otherwise it would stick out into nothing at the top and bottom.
+ * Start and destination are filled dots, intermediate stops rings, like on
+ * a network map.
  */
 @Composable
 private fun StopMarker(
@@ -261,8 +262,8 @@ private fun StopMarker(
     color: Color,
     modifier: Modifier = Modifier,
 ) {
-    // Farbe hier lesen: MaterialTheme ist nur in Composables verfügbar, der
-    // drawBehind-Block läuft später beim Zeichnen.
+    // Read the color here: MaterialTheme is only available in composables,
+    // the drawBehind block runs later during drawing.
     val background = MaterialTheme.colorScheme.background
     val isEndpoint = isFirst || isLast
 
@@ -270,8 +271,8 @@ private fun StopMarker(
         modifier = modifier
             .width(24.dp)
             .fillMaxHeight()
-            // drawBehind zeichnet direkt auf die Fläche der Box. `size` und
-            // `center` sind ihre Masse in Pixeln, `dp.toPx()` rechnet um.
+            // drawBehind draws directly onto the Box's area. `size` and
+            // `center` are its dimensions in pixels, `dp.toPx()` converts.
             .drawBehind {
                 val x = center.x
                 val top = if (isFirst) center.y else 0f
@@ -282,13 +283,13 @@ private fun StopMarker(
                     end = Offset(x, bottom),
                     strokeWidth = 2.dp.toPx(),
                 )
-                // Die Linie zuerst: Was später gezeichnet wird, liegt oben.
+                // The line first: whatever is drawn later lies on top.
                 if (isEndpoint) {
                     drawCircle(color = color, radius = 6.dp.toPx(), center = center)
                 } else {
-                    // Ring: erst mit der Hintergrundfarbe füllen, damit die
-                    // Linie nicht durch den Ring hindurch zu sehen ist, dann
-                    // nur den Rand zeichnen (Stroke statt der Standard-Füllung).
+                    // Ring: first fill with the background color so the line
+                    // doesn't show through the ring, then draw only the
+                    // outline (Stroke instead of the default fill).
                     val radius = 5.dp.toPx()
                     drawCircle(color = background, radius = radius, center = center)
                     drawCircle(
@@ -302,7 +303,7 @@ private fun StopMarker(
     )
 }
 
-/** Linienfarbe je Verkehrsmittel, Werte in ui/theme/Color.kt. */
+/** Line color per mode of transport, values in ui/theme/Color.kt. */
 private fun lineColor(mode: TransportMode): Color = when (mode) {
     TransportMode.Train -> TrainLine
     TransportMode.Bus -> BusLine
@@ -322,8 +323,8 @@ private fun JourneyError(
         DataError.Unknown -> R.string.error_unknown
     }
 
-    // Bei NotFound steht die Fahrt nicht mehr auf der Tafel (vorbei oder
-    // ausgefallen) – erneut fragen liefert dasselbe. Zurück geht es über den Pfeil.
+    // With NotFound the trip is no longer on the board (past or cancelled) –
+    // asking again yields the same. Going back works via the arrow.
     val canRetry = error != DataError.NotFound
 
     Column(
@@ -350,7 +351,7 @@ private fun JourneyError(
 
 // --- Previews -----------------------------------------------------------
 
-/** Echte Fahrt, gekürzt: IC 1 Bern → St. Gallen am 26.12.2026. */
+/** Real trip, shortened: IC 1 Bern → St. Gallen on 26 Dec 2026. */
 private val sampleJourney = Journey(
     line = "IC 1",
     destination = "St. Gallen",
@@ -388,7 +389,7 @@ private fun JourneyContentSuccessPreview() {
     }
 }
 
-/** Dieselbe Fahrt als Bus, um die Linienfarbe zu vergleichen. */
+/** The same trip as a bus, to compare the line color. */
 @Preview(showBackground = true)
 @Composable
 private fun JourneyContentBusPreview() {

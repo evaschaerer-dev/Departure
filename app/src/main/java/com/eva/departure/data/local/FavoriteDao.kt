@@ -9,13 +9,13 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface FavoriteDao {
 
-    /** Nicht `suspend`: Ein Flow liefert selbst asynchron, bei jeder Änderung neu. */
+    /** Not `suspend`: a Flow is asynchronous by itself and emits anew on every change. */
     @Query("SELECT * FROM favorite ORDER BY added_at ASC")
     fun observeAll(): Flow<List<FavoriteEntity>>
 
     /**
-     * IGNORE statt REPLACE: REPLACE würde die Zeile löschen und neu schreiben,
-     * also `added_at` überschreiben und den Favoriten ans Ende schieben.
+     * IGNORE instead of REPLACE: REPLACE would delete and rewrite the row,
+     * i.e. overwrite `added_at` and push the favourite to the end.
      */
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insert(favorite: FavoriteEntity)

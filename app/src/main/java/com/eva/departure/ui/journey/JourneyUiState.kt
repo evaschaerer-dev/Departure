@@ -4,9 +4,9 @@ import com.eva.departure.domain.DataError
 import com.eva.departure.domain.Journey
 
 /**
- * Zustand des Fahrtdetails. Hier darf der Sealed Type aussen stehen: Der
- * Screen hat keine Eingabefelder, die über Laden und Fehler hinweg sichtbar
- * bleiben müssten (siehe CLAUDE.md, Architektur).
+ * State of the journey detail. Here the sealed type may be the outer type:
+ * the screen has no input fields that would have to stay visible across
+ * loading and errors (see CLAUDE.md, Architektur).
  */
 sealed interface JourneyUiState {
 

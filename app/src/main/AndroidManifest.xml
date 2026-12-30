@@ -4,12 +4,12 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
 
-    <!-- Nur im Vordergrund, nur auf Knopfdruck. Kein ACCESS_BACKGROUND_LOCATION. -->
+    <!-- Foreground only, only on button press. No ACCESS_BACKGROUND_LOCATION. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
 
-    <!-- Die App funktioniert ohne GPS weiter (manuelle Eingabe), darum nicht
-         als Pflicht deklarieren - sonst filtert Google Play Geraete aus. -->
+    <!-- The app keeps working without GPS (manual input), so don't declare
+         it as required - otherwise Google Play filters out devices. -->
     <uses-feature
         android:name="android.hardware.location"
         android:required="false" />

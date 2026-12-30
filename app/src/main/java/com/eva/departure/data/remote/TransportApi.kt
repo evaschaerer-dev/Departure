@@ -6,12 +6,12 @@ import retrofit2.http.GET
 import retrofit2.http.Query
 
 /**
- * Zugriff auf https://transport.opendata.ch/v1 – öffentlich, kein API-Key.
+ * Access to https://transport.opendata.ch/v1 – public, no API key.
  *
- * Die `suspend`-Funktion gibt das DTO direkt zurück (nicht `Response<…>`):
- * Retrofit wirft bei HTTP- und Netzwerkfehlern eine Exception, die das
- * Repository in ein `Result` übersetzt, damit keine Exception bis in die UI
- * durchschlägt.
+ * The `suspend` functions return the DTO directly (not `Response<…>`):
+ * Retrofit throws an exception on HTTP and network errors, which the
+ * repository translates into a result type, so that no exception reaches
+ * the UI.
  */
 interface TransportApi {
 
@@ -22,12 +22,11 @@ interface TransportApi {
     ): StationboardResponseDto
 
     /**
-     * Tafel ab einem bestimmten Zeitpunkt, über die id statt den Namen. So
-     * findet das Fahrtdetail eine Fahrt auch dann noch, wenn sie schon
-     * abgefahren ist.
+     * Board from a given point in time, by id instead of name. This way the
+     * journey detail still finds a trip even after it has left.
      *
-     * Geprüft gegen die echte API: [datetime] im Format `yyyy-MM-dd HH:mm`,
-     * Schweizer Ortszeit, die Minute selbst ist eingeschlossen.
+     * Checked against the real API: [datetime] in the format
+     * `yyyy-MM-dd HH:mm`, Swiss local time, the minute itself is included.
      */
     @GET("v1/stationboard")
     suspend fun getStationboardAt(
@@ -37,9 +36,8 @@ interface TransportApi {
     ): StationboardResponseDto
 
     /**
-     * Orte in der Naehe von Koordinaten. `x` ist der Breitengrad (latitude),
-     * `y` der Laengengrad (longitude) - die Reihenfolge ist also umgekehrt zu
-     * dem, was man von "x = horizontal" erwarten wuerde.
+     * Places near coordinates. `x` is the latitude, `y` the longitude – the
+     * opposite of what you would expect from "x = horizontal".
      */
     @GET("v1/locations")
     suspend fun getLocations(
@@ -48,11 +46,11 @@ interface TransportApi {
     ): LocationsResponseDto
 
     /**
-     * Textsuche nach Haltestellen. Gleicher Endpunkt wie oben, andere Parameter.
+     * Text search for stops. Same endpoint as above, different parameters.
      *
-     * Geprüft gegen die echte API: leere Eingabe gibt HTTP 200 mit leerer
-     * Liste, "zurich" findet "Zürich HB", "Zuer" dagegen nichts. Trotz
-     * `type=station` können Adressen (`id: null`) dabei sein.
+     * Checked against the real API: empty input returns HTTP 200 with an
+     * empty list, "zurich" finds "Zürich HB", "Zuer" finds nothing. Despite
+     * `type=station`, addresses (`id: null`) may be included.
      */
     @GET("v1/locations")
     suspend fun searchLocations(

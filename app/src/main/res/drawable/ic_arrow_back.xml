@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Material Icon "arrow_back". autoMirrored: zeigt in Rechts-nach-links-
-     Sprachen nach rechts. Farbe setzt Icon() per Tint. -->
+<!-- Material Icon "arrow_back". autoMirrored: points right in right-to-left
+     languages. Icon() sets the color via tint. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"

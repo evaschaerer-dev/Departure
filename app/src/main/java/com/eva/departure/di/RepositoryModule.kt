@@ -15,8 +15,8 @@ import org.koin.dsl.module
 
 val repositoryModule = module {
 
-    // Gebunden an das Interface, nicht an die Impl: Wer `DepartureRepository`
-    // anfordert, bekommt die Implementierung, ohne sie zu kennen.
+    // Bound to the interface, not the impl: whoever requests
+    // `DepartureRepository` gets the implementation without knowing it.
     single<DepartureRepository> {
         DepartureRepositoryImpl(api = get<TransportApi>(), cache = get<BoardCacheDao>())
     }

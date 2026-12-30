@@ -25,11 +25,11 @@ import com.eva.departure.domain.Station
 import com.eva.departure.ui.theme.DepartureTheme
 
 /**
- * Name der angezeigten Haltestelle mit Herz zum Merken.
+ * Name of the shown stop with a heart to save it.
  *
- * [IconToggleButton] statt `IconButton`: Er meldet Screenreadern den Zustand
- * ("Favorit, ausgewählt" / "nicht ausgewählt"). Deshalb reicht eine einzige
- * Beschriftung, statt je eine für Hinzufügen und Entfernen.
+ * [IconToggleButton] instead of `IconButton`: it reports the state to screen
+ * readers ("Favorite, selected" / "not selected"). So a single label is
+ * enough instead of one each for adding and removing.
  */
 @Composable
 fun CurrentStationRow(
@@ -52,8 +52,8 @@ fun CurrentStationRow(
 
         IconToggleButton(
             checked = isFavorite,
-            // Der neue Wert interessiert nicht: Das ViewModel kennt den
-            // aktuellen Zustand selbst und dreht ihn um.
+            // The new value doesn't matter: the ViewModel knows the current
+            // state itself and flips it.
             onCheckedChange = { onToggleFavorite() },
         ) {
             Icon(
@@ -66,7 +66,7 @@ fun CurrentStationRow(
     }
 }
 
-/** Gespeicherte Favoriten als waagrecht scrollbare Chips. Leer → nichts. */
+/** Saved favorites as horizontally scrollable chips. Empty → nothing. */
 @Composable
 fun FavoritesRow(
     favorites: List<Station>,
@@ -83,8 +83,8 @@ fun FavoritesRow(
             modifier = Modifier.padding(horizontal = 16.dp),
         )
         LazyRow(
-            // contentPadding statt padding: So scrollen die Chips bis an den
-            // Rand, starten aber eingerückt.
+            // contentPadding instead of padding: the chips scroll up to the
+            // edge but start indented.
             contentPadding = PaddingValues(horizontal = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {

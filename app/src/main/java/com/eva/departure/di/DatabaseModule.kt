@@ -8,13 +8,13 @@ import org.koin.dsl.module
 
 val databaseModule = module {
 
-    // single: Eine RoomDatabase ist teuer und hält Verbindungen offen –
-    // pro Prozess genau eine Instanz.
+    // single: a RoomDatabase is expensive and keeps connections open –
+    // exactly one instance per process.
     single {
         Room.databaseBuilder<AppDatabase>(androidContext(), AppDatabase.NAME)
-            // Room 3 verlangt einen Treiber. AndroidSQLiteDriver nutzt das
-            // SQLite des Systems; BundledSQLiteDriver brächte eine eigene
-            // Version mit (gleich auf allen Geräten, aber ~1 MB grösser).
+            // Room 3 requires a driver. AndroidSQLiteDriver uses the system's
+            // SQLite; BundledSQLiteDriver would ship its own version (the same
+            // on all devices, but ~1 MB larger).
             .setDriver(AndroidSQLiteDriver())
             .build()
     }

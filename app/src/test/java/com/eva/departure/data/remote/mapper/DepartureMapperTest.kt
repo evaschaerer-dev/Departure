@@ -13,7 +13,7 @@ class DepartureMapperTest {
 
     private val json = Json { ignoreUnknownKeys = true }
 
-    /** Gekürzte, aber unveränderte Antwort von /v1/stationboard?station=Bern. */
+    /** Shortened but otherwise unchanged response from /v1/stationboard?station=Bern. */
     private val stationboardJson = """
         {
           "station": {"id":"8507000","name":"Bern","score":null,
@@ -44,7 +44,7 @@ class DepartureMapperTest {
         val departures = json.decodeFromString<StationboardResponseDto>(stationboardJson)
             .toDepartures()
 
-        // Der zweite Eintrag hat keinen Zeitpunkt und wird verworfen.
+        // The second entry has no timestamp and is dropped.
         assertEquals(1, departures.size)
 
         val departure = departures.first()
@@ -58,8 +58,8 @@ class DepartureMapperTest {
     }
 
     /**
-     * Echte Einträge von "Bern, Bahnhof" und "Luzern, Bahnhofquai" (gekürzt):
-     * Auch Busse und Schiffe haben eine Abfahrtsstelle, nur heisst sie anders.
+     * Real entries from "Bern, Bahnhof" and "Luzern, Bahnhofquai" (shortened):
+     * buses and ships have a departure point too, it's just called differently.
      */
     @Test
     fun derivesTransportModeFromCategory() {
@@ -87,7 +87,7 @@ class DepartureMapperTest {
         assertEquals(TransportMode.Ship, transportModeOf("BAT"))
         assertEquals(TransportMode.Train, transportModeOf("IC"))
         assertEquals(TransportMode.Train, transportModeOf("S"))
-        // Unbekannt oder fehlend: Zug, denn die meisten Kategorien sind Züge.
+        // Unknown or missing: train, because most categories are trains.
         assertEquals(TransportMode.Train, transportModeOf("FUN"))
         assertEquals(TransportMode.Train, transportModeOf(null))
     }

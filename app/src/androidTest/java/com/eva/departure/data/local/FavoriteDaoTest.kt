@@ -13,8 +13,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * Läuft auf Gerät oder Emulator gegen eine echte, aber flüchtige Datenbank:
- * Nur so lässt sich prüfen, was Room und SQLite tatsächlich tun.
+ * Runs on a device or emulator against a real but in-memory database:
+ * only this way can we check what Room and SQLite actually do.
  */
 @RunWith(AndroidJUnit4::class)
 class FavoriteDaoTest {

@@ -10,11 +10,11 @@ import androidx.room3.Transaction
 interface BoardCacheDao {
 
     /**
-     * Sucht eine gespeicherte Tafel über die id oder den Namen.
+     * Finds a stored board by id or name.
      *
-     * `COLLATE NOCASE` nur auf dem Namen: So findet "bern" die Tafel "Bern".
-     * NOCASE faltet nur ASCII – für "zürich" vs. "Zürich" reicht das, weil
-     * sich dort nur das Z unterscheidet.
+     * `COLLATE NOCASE` only on the name: this way "bern" finds the board
+     * "Bern". NOCASE only folds ASCII – that's enough for "zürich" vs.
+     * "Zürich", because only the Z differs there.
      */
     @Query(
         """
@@ -29,10 +29,10 @@ interface BoardCacheDao {
     suspend fun departuresOf(stationId: String): List<CachedDepartureEntity>
 
     /**
-     * Ersetzt die Tafel einer Haltestelle vollständig und räumt alte Tafeln weg.
+     * Replaces a stop's board completely and clears out old boards.
      *
-     * `@Transaction`: Alle Schritte gelingen gemeinsam oder gar nicht. Ohne
-     * das könnte ein Absturz mittendrin eine Tafel ohne Abfahrten hinterlassen.
+     * `@Transaction`: all steps succeed together or not at all. Without it, a
+     * crash halfway through could leave a board without departures.
      */
     @Transaction
     suspend fun replaceBoard(
@@ -55,7 +55,7 @@ interface BoardCacheDao {
     @Query("DELETE FROM cached_departure WHERE station_id = :stationId")
     suspend fun deleteDeparturesOf(stationId: String)
 
-    /** Zwei Schritte statt Fremdschlüssel: erst die Abfahrten, dann die Köpfe. */
+    /** Two steps instead of a foreign key: first the departures, then the heads. */
     @Transaction
     suspend fun deleteBoardsOlderThan(cutoff: Long) {
         deleteDeparturesOfBoardsOlderThan(cutoff)

@@ -27,8 +27,8 @@ import org.junit.Before
 import org.junit.Test
 import java.time.Instant
 
-// setMain/resetMain sind als experimentell markiert, aber der offizielle Weg,
-// Dispatchers.Main im JVM-Test zu ersetzen.
+// setMain/resetMain are marked experimental, but they are the official way
+// to replace Dispatchers.Main in a JVM test.
 @OptIn(ExperimentalCoroutinesApi::class)
 class DeparturesViewModelTest {
 
@@ -48,9 +48,9 @@ class DeparturesViewModelTest {
     fun setUp() {
         Dispatchers.setMain(StandardTestDispatcher())
         every { favoritesRepository.observeFavorites() } returns MutableStateFlow(emptyList<Station>())
-        // Jede Eingabe ab 2 Zeichen sucht nach Vorschlägen. Die sind hier
-        // nicht Thema (siehe DeparturesViewModelSuggestionsTest), der strikte
-        // Mock braucht aber eine Antwort.
+        // Every input of 2 or more characters searches for suggestions. They
+        // are not the topic here (see DeparturesViewModelSuggestionsTest), but
+        // the strict mock needs an answer.
         coEvery { stationRepository.searchStations(any()) } returns
             SuggestionsResult.Success(emptyList())
     }

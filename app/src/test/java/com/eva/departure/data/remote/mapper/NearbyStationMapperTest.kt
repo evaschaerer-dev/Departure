@@ -10,11 +10,11 @@ class NearbyStationMapperTest {
     private val json = Json { ignoreUnknownKeys = true }
 
     /**
-     * Gekürzte, aber unveränderte Antwort von
+     * Shortened but otherwise unchanged response from
      * /v1/locations?x=46.9470&y=7.4440 (Bern, Bundesplatz).
      *
-     * Wichtig an diesen Daten: Der erste Eintrag ist eine Adresse ohne id,
-     * und er steht trotz grösserer Distanz vor der Haltestelle.
+     * What matters about this data: the first entry is an address without an
+     * id, and it comes before the stop despite its greater distance.
      */
     private val locationsJson = """
         {"stations":[

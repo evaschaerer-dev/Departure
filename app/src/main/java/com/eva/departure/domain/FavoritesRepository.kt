@@ -3,24 +3,24 @@ package com.eva.departure.domain
 import kotlinx.coroutines.flow.Flow
 
 /**
- * Lokal gespeicherte Lieblingshaltestellen.
+ * Favourite stops stored locally.
  *
- * Anders als die Netz-Repositories ohne Result-Typ: Lokale Datenbankzugriffe
- * scheitern praktisch nur bei vollem Speicher oder kaputter Datei, und dafür
- * hätte die UI ohnehin keine sinnvolle Reaktion.
+ * Unlike the network repositories, without a result type: local database
+ * access practically only fails on a full disk or a corrupt file, and the UI
+ * would have no sensible reaction to that anyway.
  */
 interface FavoritesRepository {
 
     /**
-     * Alle Favoriten in der Reihenfolge, in der sie hinzugefügt wurden.
+     * All favourites in the order they were added.
      *
-     * Ein Flow, kein einmaliges Lesen: Room sendet bei jeder Änderung der
-     * Tabelle automatisch eine neue Liste. Das ViewModel muss nach
-     * [add] oder [remove] also nichts neu laden.
+     * A Flow, not a one-off read: Room automatically emits a new list on every
+     * change to the table. So the ViewModel doesn't need to reload anything
+     * after [add] or [remove].
      */
     fun observeFavorites(): Flow<List<Station>>
 
-    /** Ist die Haltestelle schon Favorit, passiert nichts – auch die Reihenfolge bleibt. */
+    /** If the stop is already a favourite, nothing happens – the order stays too. */
     suspend fun add(station: Station)
 
     suspend fun remove(stationId: String)

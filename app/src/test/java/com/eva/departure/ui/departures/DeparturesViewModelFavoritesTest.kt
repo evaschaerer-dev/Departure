@@ -29,8 +29,8 @@ import org.junit.Before
 import org.junit.Test
 
 /**
- * Favoriten im ViewModel. [favorites] spielt die Room-Tabelle: Ein neuer Wert
- * darin entspricht dem, was Room nach einem Insert oder Delete sendet.
+ * Favorites in the ViewModel. [favorites] plays the Room table: a new value in
+ * it corresponds to what Room emits after an insert or delete.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class DeparturesViewModelFavoritesTest {
@@ -84,7 +84,7 @@ class DeparturesViewModelFavoritesTest {
         val viewModel = viewModel()
         advanceUntilIdle()
 
-        // Wie im Suchscreen eingetippt und mit der Lupe abgeschickt.
+        // As if typed in the search screen and submitted with the magnifier.
         stationSelection.select("zurich")
         advanceUntilIdle()
 
@@ -138,7 +138,7 @@ class DeparturesViewModelFavoritesTest {
         advanceUntilIdle()
         assertFalse(viewModel.uiState.value.isFavorite)
 
-        // So käme es aus Room zurück, nachdem add() gespeichert hat.
+        // This is how it would come back from Room after add() has saved it.
         favorites.value = listOf(bern)
         advanceUntilIdle()
 

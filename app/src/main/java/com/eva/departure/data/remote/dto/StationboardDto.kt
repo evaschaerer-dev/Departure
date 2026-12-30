@@ -3,12 +3,12 @@ package com.eva.departure.data.remote.dto
 import kotlinx.serialization.Serializable
 
 /**
- * Antwort von GET /v1/stationboard.
+ * Response of GET /v1/stationboard.
  *
- * Alle Felder sind nullable mit Default, weil die API bei vielen Verbindungen
- * `null` liefert (z. B. kein Gleis bei Zwischenhalten). Nicht aufgeführte
- * Felder der API – capacity1st/2nd, score, distance – werden bewusst
- * weggelassen; das `Json`-Setup ignoriert unbekannte Keys.
+ * All fields are nullable with a default, because the API returns `null` for
+ * many connections (e.g. no platform at intermediate stops). API fields not
+ * listed here – capacity1st/2nd, score, distance – are deliberately left out;
+ * the `Json` setup ignores unknown keys.
  */
 @Serializable
 data class StationboardResponseDto(
@@ -30,7 +30,7 @@ data class CoordinateDto(
     val y: Double? = null,
 )
 
-/** Eine Abfahrt: Linie, Ziel und der zugehörige Halt an dieser Station. */
+/** One departure: line, destination and the matching stop at this station. */
 @Serializable
 data class JourneyDto(
     val stop: StopDto? = null,
@@ -40,14 +40,14 @@ data class JourneyDto(
     val operator: String? = null,
     val to: String? = null,
     /**
-     * Alle Halte der Fahrt ab dieser Haltestelle, gehört zur Antwort des
-     * Stationboards (geprüft). Erster Eintrag = diese Haltestelle (nur
-     * Abfahrt), letzter = Ziel (nur Ankunft).
+     * All stops of the trip from this stop on, part of the stationboard
+     * response (checked). First entry = this stop (departure only), last one
+     * = destination (arrival only).
      */
     val passList: List<StopDto> = emptyList(),
 )
 
-/** Ein Halt – als `stop` der Abfahrt oder als Eintrag der `passList`. */
+/** A stop – as the departure's `stop` or as an entry of the `passList`. */
 @Serializable
 data class StopDto(
     val station: StationDto? = null,
@@ -59,7 +59,7 @@ data class StopDto(
     val prognosis: PrognosisDto? = null,
 )
 
-/** Echtzeit-Prognose; Felder sind null, solange keine Live-Daten vorliegen. */
+/** Real-time prognosis; fields are null as long as there is no live data. */
 @Serializable
 data class PrognosisDto(
     val platform: String? = null,
