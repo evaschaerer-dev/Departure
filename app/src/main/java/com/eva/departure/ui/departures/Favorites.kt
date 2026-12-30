@@ -2,18 +2,17 @@ package com.eva.departure.ui.departures
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -66,7 +65,10 @@ fun CurrentStationRow(
     }
 }
 
-/** Saved favorites as horizontally scrollable chips. Empty → nothing. */
+/**
+ * Saved favorites as chips that wrap onto the next line when they don't fit.
+ * Empty → nothing.
+ */
 @Composable
 fun FavoritesRow(
     favorites: List<Station>,
@@ -82,17 +84,23 @@ fun FavoritesRow(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 16.dp),
         )
-        LazyRow(
-            // contentPadding instead of padding: the chips scroll up to the
-            // edge but start indented.
-            contentPadding = PaddingValues(horizontal = 16.dp),
+        // FlowRow instead of LazyRow: a LazyRow scrolls sideways and never
+        // wraps, so chips disappear off the screen. FlowRow starts a new line
+        // as soon as the next chip doesn't fit. It isn't lazy, which is fine
+        // for a handful of favorites.
+        FlowRow(
+            modifier = Modifier.padding(horizontal = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            items(items = favorites, key = { it.id }) { station ->
-                AssistChip(
-                    onClick = { onFavoriteClick(station) },
-                    label = { Text(station.name) },
-                )
+            favorites.forEach { station ->
+                // key() takes over the role of the LazyRow key: Compose
+                // recognizes a chip by its id when one before it is removed.
+                key(station.id) {
+                    AssistChip(
+                        onClick = { onFavoriteClick(station) },
+                        label = { Text(station.name) },
+                    )
+                }
             }
         }
     }
@@ -118,6 +126,9 @@ private fun FavoritesRowPreview() {
                 Station("8507000", "Bern"),
                 Station("8503000", "Zürich HB"),
                 Station("8592050", "Lausanne, gare"),
+                Station("8500010", "Basel SBB"),
+                Station("8505000", "Luzern"),
+                Station("8501008", "Genève"),
             ),
             onFavoriteClick = {},
         )
