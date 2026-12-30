@@ -101,6 +101,22 @@ fun SearchContent(
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 keyboardActions = KeyboardActions(onSearch = { onSubmit() }),
+                // Only shown when there is something to clear. The X just
+                // reports an empty input – the ViewModel handles it like any
+                // other change, and the suggestions disappear immediately
+                // (no debounce below 2 characters).
+                trailingIcon = if (state.query.isNotEmpty()) {
+                    {
+                        IconButton(onClick = { onQueryChange("") }) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_close),
+                                contentDescription = stringResource(R.string.clear_query),
+                            )
+                        }
+                    }
+                } else {
+                    null
+                },
                 modifier = Modifier
                     // Takes whatever is left next to the arrow.
                     .weight(1f)

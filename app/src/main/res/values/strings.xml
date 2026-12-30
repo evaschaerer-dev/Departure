@@ -6,6 +6,7 @@
     <string name="departures_title">Abfahrten</string>
     <string name="station_label">Haltestelle</string>
     <string name="open_search">Haltestelle suchen</string>
+    <string name="clear_query">Eingabe löschen</string>
     <string name="use_location">Haltestelle in meiner Nähe</string>
     <string name="locating">Standort wird ermittelt …</string>
 
