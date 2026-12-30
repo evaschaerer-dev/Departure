@@ -19,7 +19,7 @@ Umbenennung mitziehen, sonst fehlen die alten Schemas für die AutoMigrations.
 ## Stand (Dezember 2026)
 Alle geplanten Funktionen laufen: Haltestelle im eigenen Suchscreen suchen
 (mit Vorschlägen) oder orten → Abfahrtstafel → Fahrtdetail. Beide
-API-Endpunkte sind angebunden, 80 Unit-Tests grün, 14 instrumentierte Tests
+API-Endpunkte sind angebunden, 81 Unit-Tests grün, 14 instrumentierte Tests
 (davon 6 Compose-UI-Tests in `DeparturesContentTest`) zuletzt vor
 Fahrtdetail-UI und Suchscreen grün gelaufen. UI viersprachig. Favoriten laufen (Herz neben der
 Haltestelle, Chips darunter). Offline-Anzeige läuft („Offline – Stand HH:mm“
@@ -153,7 +153,9 @@ API-Eigenheiten (geprüft, nicht vermutet):
   `{id: "8507000", name: "Bern"}`, `station=zurich` → „Zürich HB“.
 - `category` im Stationboard: `B` Bus, `T` Tram, `BAT` Schiff, `FUN`
   Standseilbahn, `SL` Sesselbahn, Züge `S`/`IC`/`IR`/`RE`/`R`/`EC`/`ICE`.
-  **Auch Busse und Trams haben `platform`** („A“, „F“, „K1“), Schiffe teils
+  EC, ICE und einzelne IC haben keine Liniennummer: `number` enthält dann
+  die Zugnummer und ist gleich `name` („000066“) – angezeigt wird nur die
+  Kategorie. **Auch Busse und Trams haben `platform`** („A“, „F“, „K1“), Schiffe teils
   („3“). `transportModeOf()` bildet unbekannte Kategorien auf `Train` ab.
 - Das Stationboard enthält pro Fahrt eine `passList`: erster Eintrag die
   Abfahrtshaltestelle (nur `departure`), letzter das Ziel (nur `arrival`).

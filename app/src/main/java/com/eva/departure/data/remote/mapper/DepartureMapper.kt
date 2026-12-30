@@ -34,8 +34,13 @@ fun JourneyDto.toDeparture(): Departure? {
     val timestamp = stop.departureTimestamp ?: return null
     val destination = to?.takeIf { it.isNotBlank() } ?: return null
 
+    // Trains without a line number (EC, ICE, some IC) carry their trip number
+    // in `number` instead, identical to `name`: "EC" + "000066". That isn't a
+    // line, so only the category is shown. Checked against the real API.
+    val lineNumber = number?.takeIf { it != name }
+
     // "S" + "4" -> "S 4"; if one of the two is missing, the other one remains.
-    val line = listOfNotNull(category, number)
+    val line = listOfNotNull(category, lineNumber)
         .joinToString(separator = " ")
         .ifBlank { return null }
 

@@ -80,6 +80,34 @@ class DepartureMapperTest {
         assertEquals("3", ship.platform)
     }
 
+    /**
+     * Real entries from Bern and Brig (shortened): EC and ICE have no line
+     * number, the API repeats the trip number from `name` in `number`.
+     */
+    @Test
+    fun showsOnlyCategoryWhenNumberIsTheTripNumber() {
+        val longDistance = """
+            {"stationboard":[
+              {"stop":{"departureTimestamp":1798627620,"delay":null,"platform":"6"},
+               "name":"000101","category":"ICE","number":"000101","to":"Brig"},
+              {"stop":{"departureTimestamp":1798627980,"delay":null,"platform":"3"},
+               "name":"000066","category":"EC","number":"000066","to":"Basel SBB"},
+              {"stop":{"departureTimestamp":1798628040,"delay":null,"platform":"7"},
+               "name":"000820","category":"IC","number":"8","to":"Brig"}
+            ]}
+        """.trimIndent()
+
+        val (ice, ec, ic) = json.decodeFromString<StationboardResponseDto>(longDistance)
+            .toDepartures()
+
+        assertEquals("ICE", ice.line)
+        assertEquals("EC", ec.line)
+        // A real line number stays.
+        assertEquals("IC 8", ic.line)
+        // The trip number still serves as the id.
+        assertEquals("000101", ice.id)
+    }
+
     @Test
     fun mapsCategoriesToTransportModes() {
         assertEquals(TransportMode.Bus, transportModeOf("B"))
