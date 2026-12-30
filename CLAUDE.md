@@ -46,8 +46,8 @@ einem Kopf mit farbigem Linien-Badge. Farbe je Verkehrsmittel.
   `FavoriteDao`, `CachedBoardEntity`, `CachedDepartureEntity`, `BoardCacheDao`
 - `data/location/`: `FusedLocationProvider` (Play Services, Interface in domain)
 - `ui/departures/`: `DeparturesViewModel`, `DeparturesScreen`,
-  `StationSearchField.kt` (`StationSearchBar` öffnet die Suche,
-  `UseLocationButton`), `Favorites.kt` (`CurrentStationRow`, `FavoritesRow`), `DeparturesHeader` (Hero-Bild `res/drawable-nodpi/hero_train.jpg`)
+  `StationSearchField.kt` (`StationSearchBar` öffnet die Suche, rechts
+  darin das Ortungs-Icon), `Favorites.kt` (`CurrentStationRow`, `FavoritesRow`), `DeparturesHeader` (Hero-Bild `res/drawable-nodpi/hero_train.jpg`)
 - `ui/navigation/`: `NavKeys.kt` (`DeparturesKey`, `SearchKey`, `JourneyKey`),
   `AppNavigation` (`NavDisplay`, von `MainActivity` gehostet)
 - `ui/journey/`: `JourneyUiState` (Sealed Interface aussen, reine Anzeige),
@@ -136,7 +136,10 @@ zweimal „Bern“ hintereinander. `DeparturesViewModel` sammelt in
 In Koin `stationSelection = get()` **ausdrücklich übergeben**: Der Default
 im Konstruktor (nur für Tests) wäre ein zweites Exemplar. Die Tafel zeigt
 statt des Eingabefelds `StationSearchBar` (ein Knopf im Look eines
-Suchfelds) und `UseLocationButton`.
+Suchfelds, rechts darin das Ortungs-Icon als eigener `IconButton` – zwei
+Klickflächen nebeneinander, nicht verschachtelt). Im Suchscreen löscht ein
+X (`trailingIcon`, nur bei nicht leerer Eingabe) das Feld über
+`onQueryChange("")`.
 
 API-Eigenheiten (geprüft, nicht vermutet):
 - Unbekannte Haltestelle → HTTP 200 mit `station: null`, **kein 404**

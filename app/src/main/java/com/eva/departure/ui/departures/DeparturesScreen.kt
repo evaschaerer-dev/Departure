@@ -86,12 +86,9 @@ fun DeparturesScreen(
 
         StationSearchBar(
             station = uiState.station,
-            onClick = onSearchClick,
-        )
-
-        UseLocationButton(
             isLocating = uiState.isLocating,
-            onClick = {
+            onClick = onSearchClick,
+            onLocationClick = {
                 permissionLauncher.launch(
                     arrayOf(
                         Manifest.permission.ACCESS_FINE_LOCATION,
